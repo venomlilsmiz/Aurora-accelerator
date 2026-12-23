@@ -8,7 +8,7 @@ from workspace import PACKAGES, read_package
 
 ROOT = Path(__file__).resolve().parent
 FILES = ("manager.py", "preflight.py", "capabilities.py", "diagnostics.py", "compiler_probe.py", "worker_control.py", "WORKER-ONLY.md",
-         "workspace.py", "target_install.py", "managed_live.py", "migration_review.py", "safety.py", "journal.py",
+         "workspace.py", "target_install.py", "managed_live.py", "install_flow.py", "migration_review.py", "safety.py", "journal.py",
          "package.py", "launch-manager.sh", "README.md", "LICENSE")
 def build(output):
     output = Path(output)

@@ -14,8 +14,8 @@ SURFACE, EDGE, DEEP = "#4e1c45", "#75365f", "#35132e"
 GREEN = "#9debc3"
 COMPONENTS = (
     ("Accelerator", "Shader compilation and performance", ROOT / "packages" / "Aurora-Accelerator-2.1.0-alpha.1.zip"),
-    ("Orbit", "Circular Gaming Mode interface", ROOT / "orbit" / "plugin.json"),
-    ("Glass", "Pink and purple glass styling", ROOT / "glass" / "theme.json"),
+    ("Orbit", "Gaming Mode interface · Decky required", ROOT / "orbit" / "plugin.json"),
+    ("Glass", "Glass styling · Decky and CSS Loader", ROOT / "glass" / "theme.json"),
 )
 
 def selection_plan(selected):
@@ -161,18 +161,20 @@ class ManagerApp:
         self.selected=names;self.pending_action=action
         self.clear();self.header("REVIEW INSTALLATION" if action=="install" else "REVIEW "+action.upper())
         self.label(self.page,f"Ready to {action}",22,INK,True).pack(anchor="w",pady=(5,3))
-        self.label(self.page,"Review the selected components before continuing.",11,MUTED).pack(anchor="w",pady=(0,12))
+        self.label(self.page,"Review the selected components before continuing.",11,MUTED).pack(anchor="w",pady=(0,6))
+        footer=tk.Frame(self.page,bg=BG);footer.pack(side="bottom",fill="x")
         for name in names:
-            c=tk.Canvas(self.page,height=48,bg=BG,highlightthickness=0)
+            c=tk.Canvas(self.page,height=42,bg=BG,highlightthickness=0)
             c.pack(fill="x",pady=3)
             def draw(e,c=c,name=name):
                 c.delete("all");rounded(c,2,2,e.width-2,e.height-2,12,fill=DEEP,outline=EDGE)
-                c.create_text(16,24,text=name,fill=INK,anchor="w",font=("Sans",13,"bold"))
-                c.create_text(e.width-22,24,text="✓",fill=VIOLET,anchor="e",font=("Sans",16,"bold"))
+                c.create_text(16,21,text=name,fill=INK,anchor="w",font=("Sans",13,"bold"))
+                c.create_text(e.width-22,21,text="✓",fill=VIOLET,anchor="e",font=("Sans",16,"bold"))
             c.bind("<Configure>",draw)
         self.label(self.page,"Your existing files are protected",13,INK,True).pack(anchor="w",pady=(14,5))
-        self.label(self.page,"Unmanaged installations are refused. No plugin or Steam\noptimization is automatically activated.",11,MUTED).pack(anchor="w")
-        footer=tk.Frame(self.page,bg=BG);footer.pack(side="bottom",fill="x")
+        self.label(self.page,"Existing unmanaged installations stay untouched.\nNo automatic plugin or Steam tuning activation.",11,MUTED).pack(anchor="w")
+        if action=="install" and any(n in ("Orbit","Glass") for n in names):
+            self.label(self.page,"Next: install Decky Loader; Glass also needs CSS Loader.",10,VIOLET,True,wraplength=430).pack(anchor="w",pady=(8,0))
         Control(footer,"Back",self.show_selection,width=125).pack(side="left",padx=(0,8))
         Control(footer,action.title()+" now",self.begin,primary=True).pack(side="right",fill="x",expand=True)
     def begin(self):
@@ -189,7 +191,11 @@ class ManagerApp:
         def work():
             try:
                 from managed_live import LiveInstaller
-                report=LiveInstaller().action(action,names,confirmed=True)
+                if action=="install":
+                    from install_flow import install_selected
+                    report=install_selected(names,confirmed=True)
+                else:
+                    report=LiveInstaller().action(action,names,confirmed=True)
                 self.results.put((True,report))
             except Exception as error:
                 self.results.put((False,str(error)))
@@ -207,26 +213,63 @@ class ManagerApp:
         self.working=False;self.complete(success,payload)
     def complete(self,success,payload):
         self.clear();self.header("COMPLETE" if success else "REVIEW REQUIRED")
-        medallion=tk.Canvas(self.page,height=82,bg=BG,highlightthickness=0)
-        medallion.pack(fill="x",pady=(8,0))
-        def draw(e):
-            x=e.width/2;medallion.delete("all")
-            medallion.create_oval(x-38,3,x+38,79,fill="#294136" if success else DEEP,outline=GREEN if success else VIOLET,width=2)
-            if success:medallion.create_line(x-16,40,x-4,51,x+19,27,fill=GREEN,width=5,capstyle="round",joinstyle="round")
-            else:medallion.create_text(x,41,text="!",fill=VIOLET,font=("Sans",28,"bold"))
-        medallion.bind("<Configure>",draw)
-        title=({"install":"You're all set","update":"Update complete","remove":"Removal complete"}[self.pending_action] if success else "Operation stopped")
-        tk.Label(self.page,text=title,bg=BG,fg=INK,font=("Sans",24,"bold")).pack(pady=(5,4))
-        if success:
-            for name in self.selected:
-                self.label(self.page,"✓  "+name+("  ·  files removed" if self.pending_action=="remove" else "  ·  files ready"),13,GREEN,True).pack(anchor="w",pady=3)
-            hint=("Package files removed; backups retained." if self.pending_action=="remove" else
-                  "Use the supported loader to activate Orbit or Glass.\nAccelerator tuning is optional in Advanced settings.")
-        else:
-            hint="No automatic retry. Review existing files or backups before continuing."
-            self.label(self.page,str(payload),11,MUTED,wraplength=550).pack(anchor="w",pady=8)
-        self.label(self.page,hint,11,MUTED).pack(anchor="w",pady=(10,0))
-        Control(self.page,"Done",self.show_selection,primary=True).pack(side="bottom",fill="x")
+        pending = list(payload.get("loader_components",[])) if success else []
+        self.loader_packages = payload.get("loader_packages") if success else None
+        title=({"install":"Installation files ready","update":"Update complete","remove":"Removal complete"}[self.pending_action] if success else "Operation stopped")
+        self.label(self.page,title,22,INK,True).pack(anchor="w",pady=(5,5))
+        footer=tk.Frame(self.page,bg=BG);footer.pack(side="bottom",fill="x")
+        Control(footer,"Done",self.show_selection,primary=True).pack(fill="x")
+        if not success:
+            self.label(self.page,str(payload),11,MUTED,wraplength=420).pack(anchor="w",pady=8)
+            self.label(self.page,"No automatic retry. Review existing files and backups.",11,MUTED,wraplength=420).pack(anchor="w")
+            return
+        for name in self.selected:
+            state="package prepared · activation pending" if name in pending else "files removed" if self.pending_action=="remove" else "files ready"
+            self.label(self.page,"✓  "+name+"  ·  "+state,12,GREEN if name not in pending else VIOLET,True,wraplength=420).pack(anchor="w",pady=2)
+        if pending:
+            self.label(self.page,"Next: activate in Gaming Mode",13,INK,True).pack(anchor="w",pady=(9,3))
+            self.label(self.page,"Install Decky Loader first. Glass also needs CSS Loader." if "Glass" in pending else "Install Decky Loader first, then activate Orbit.",10,MUTED,wraplength=420).pack(anchor="w")
+            Control(self.page,"Open activation guide  →",lambda:self.activation_guide(pending),height=38).pack(fill="x",pady=(5,0))
+        if self.pending_action in ("install","update") and "Accelerator" in self.selected:
+            self.label(self.page,"Optional: enable Accelerator",13,INK,True).pack(anchor="w",pady=(9,3))
+            self.finish_status=self.label(self.page,"Steam must be fully closed. No executable changes.",10,MUTED,wraplength=420)
+            self.finish_status.pack(anchor="w")
+            self.finish_enable_button=Control(self.page,"Enable 8-worker optimization",self.enable_from_completion,height=39)
+            self.finish_enable_button.pack(fill="x",pady=(5,0))
+        elif not pending:
+            self.label(self.page,"Backups retained. No automatic activation or tuning.",11,MUTED,wraplength=420).pack(anchor="w",pady=6)
+    def enable_from_completion(self):
+        report=self.worker_action("enable")
+        if report and report.get("state")=="enabled":
+            self.finish_status.configure(text="Enabled · restart Steam manually.",fg=GREEN)
+            self.finish_enable_button.set_enabled(False)
+    def previous_guide(self):
+        from install_flow import latest_prepared
+        self.loader_packages,pending=latest_prepared()
+        if pending:self.activation_guide(pending)
+        else:messagebox.showinfo("Activation guide","No prepared Orbit or Glass package found.",parent=self.parent())
+    def activation_guide(self,pending):
+        import webbrowser,subprocess
+        top=tk.Toplevel(self.root);top.title("Aurora · Activation guide");top.configure(bg=BG)
+        top.geometry("540x565")
+        box=tk.Frame(top,bg=BG);box.pack(fill="both",expand=True,padx=18,pady=14)
+        self.label(box,"Activate Aurora",20,INK,True).pack(anchor="w")
+        self.label(box,"1. Install Decky Loader",13,INK,True).pack(anchor="w",pady=(10,2))
+        self.label(box,"In Desktop Mode, follow Decky’s official instructions. Skip this if Decky is already installed.",10,MUTED,wraplength=490).pack(anchor="w")
+        Control(box,"Open official Decky instructions",lambda:webbrowser.open("https://github.com/SteamDeckHomebrew/decky-loader"),height=37).pack(fill="x",pady=4)
+        if "Orbit" in pending:
+            self.label(box,"2. Orbit · Decky local plugin installation",13,INK,True).pack(anchor="w",pady=(8,2))
+            self.label(box,"Use Decky’s supported local/developer plugin installation with the prepared Orbit ZIP. Open Orbit in Decky and enable it. Never overwrite an existing custom plugin.",10,MUTED,wraplength=490).pack(anchor="w")
+        if "Glass" in pending:
+            self.label(box,("3." if "Orbit" in pending else "2.")+" Glass · install CSS Loader",13,INK,True).pack(anchor="w",pady=(8,2))
+            self.label(box,"In Decky’s store, install CSS Loader. In Desktop Mode copy the prepared Aurora Glass Managed folder into ~/homebrew/themes (do not overwrite). Refresh CSS Loader and enable the theme.",10,MUTED,wraplength=490).pack(anchor="w")
+            Control(box,"Open CSS Loader instructions",lambda:webbrowser.open("https://docs.deckthemes.com/CSSLoader/Install/"),height=37).pack(fill="x",pady=4)
+        prepared_path=self.loader_packages
+        def open_files():
+            try:subprocess.Popen(["xdg-open",prepared_path],start_new_session=True)
+            except OSError as error:messagebox.showerror("Open prepared folder",str(error),parent=top)
+        Control(box,"Open prepared packages",open_files,primary=True,height=42).pack(side="bottom",fill="x",pady=4)
+        self.label(box,"Aurora does not install Decky or request admin access.",10,MUTED,wraplength=490).pack(side="bottom",anchor="w",pady=2)
     def open_advanced(self):
         if self.advanced is not None and self.advanced.winfo_exists():
             self.advanced.lift();return
@@ -244,6 +287,7 @@ class ManagerApp:
         def button(text,command):Control(frame,text,command,height=40).pack(fill="x",pady=3)
         button("Review installation plan",self.show_plan)
         button("Review existing customizations",self.review_migration)
+        button("Previous activation guide",self.previous_guide)
         row=tk.Frame(frame,bg=BG);row.pack(fill="x",pady=5)
         for act in ("install","update","remove"):
             tk.Radiobutton(row,text=act.title(),variable=self.operation,value=act,bg=BG,fg=INK,activebackground=BG,activeforeground=PINK,selectcolor=SURFACE).pack(side="left")
@@ -304,6 +348,7 @@ class ManagerApp:
                 if not messagebox.askyesno("Worker-only "+action,"Fully exit Steam and shader jobs first. Only the background worker setting changes. Continue?",parent=self.parent()):return
                 report=control.action(action,confirmed=True)
             messagebox.showinfo("Accelerator worker-only",json.dumps(report,indent=2),parent=self.parent())
+            return report
         except (OSError,ValueError,RuntimeError) as error:messagebox.showerror("Worker action stopped",str(error),parent=self.parent())
 
 def main():

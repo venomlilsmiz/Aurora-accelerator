@@ -86,3 +86,29 @@ rejects inconsistent or invalid work. It requires the known stock native AMD
 RADV compiler and an idle system. It neither uploads data nor tunes live Steam.
 
 The distributable ZIPs and portable manager exclude legacy executable wrappers, adaptive training services, and private remote-control integrations. Historical experimental sources in the repository are developer-only, not instructions for this preview.
+
+
+### Guided installation and activation
+
+Select the components and confirm the installation. Accelerator's tools are
+placed in the managed user folder. Orbit and Glass are prepared in a separate
+private loader-packages folder, even when Decky is not installed. They are
+**not active yet**. The completion screen and the Advanced settings menu
+provide the activation guide, the prepared package folder, and official links.
+
+- Install [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) in
+  Desktop Mode if it is not already installed. Use its supported local plugin
+  installation workflow for the prepared Orbit ZIP, then enable Orbit.
+- Install [CSS Loader](https://docs.deckthemes.com/CSSLoader/Install/) via
+  Decky's store for Glass. Copy the prepared Aurora Glass Managed folder into
+  the CSS Loader theme directory (usually ~/homebrew/themes), refresh, and
+  enable it. Never overwrite an existing custom theme/plugin.
+- Accelerator requires neither Decky nor CSS Loader. The completion screen
+  offers optional 8-worker activation. Fully quit Steam before confirming;
+  existing directives and unvalidated compiler builds are refused. Skip the
+  option if you prefer stock settings, then restart Steam manually as needed.
+
+No third-party loader is installed or activated automatically. Prepared folders
+are kept under ~/.local/share/aurora-suite-manager/loader-packages-* and have
+local activation instructions. They can be reopened through the previous
+activation guide in Advanced settings.

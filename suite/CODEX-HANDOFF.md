@@ -246,3 +246,18 @@ four screens, and verified independent selection and compact 480x500 layout.
 The progress capture used a temporary simulation gate, not a production delay.
 No Steam/Gaming Mode files or private controls were changed. Public Manager
 1.0.0-alpha.3 ZIP replaces the previous manager preview.
+
+## Guided post-install activation
+
+Default Install now prepares verified Orbit ZIP and separate named Glass theme
+folder outside all loader-scanned directories, even on a clean home without
+Decky. It places Accelerator tools independently. Existing custom plugins are
+never overwritten. Completion distinguishes prepared files from activation,
+links official Decky and CSS Loader instructions, opens the exported packages,
+and offers explicit optional eight-worker enablement without visiting Advanced.
+Steam must fully exit before a change, existing worker directives remain
+protected, and an unknown compiler remains stock. No automatic loader install,
+privilege escalation, automatic Steam shutdown, or executable change occurs.
+A local activation note and previous guide are available after closing the
+installer. Existing managed-file update/remove operations remain separate.
+99 automated tests passed locally. Manager preview alpha.4 replaces alpha.3.
