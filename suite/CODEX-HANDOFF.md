@@ -137,3 +137,20 @@ non-finite timing and over-counted evidence. No new tuning is automatically
 enabled and no raw shader data is uploaded. 40 suite and 44 engine tests passed
 in the development environment. Live loader activation remains a separate test
 on a clean/unmanaged device rather than overwriting a customized plugin.
+
+## Live manager Bazzite verification
+
+All 84 automated tests passed on the target Bazzite handheld after fetching the
+implementation commit. The reproducible portable launcher was built and extracted,
+its dependency check passed, and a virtual-display GUI test exercised the actual
+live installation action. An unmanaged, privileged Orbit target correctly blocked
+the combined selection before publication; deselecting Orbit allowed verified
+placement of the safe Accelerator tools and a separate managed Glass theme.
+The manager fit within 640 by 660 pixels in the test. Original customized Orbit
+and Glass files and the Steam stock compiler passed integrity comparisons. The
+existing worker-only setting remained enabled at eight workers with no repair
+needed, and no production replay was active during verification. The existing
+Commander control and plugin loader services were active. Persistent Glass
+activation and updated Orbit activation remain unverified; do not replace or
+restart the existing customized plugin automatically. No reboot or new tuning
+was performed. No user-specific diagnostics are included.
