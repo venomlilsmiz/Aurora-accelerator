@@ -1,0 +1,61 @@
+/* Aurora Glass — focused UI surfaces; no art asset changes. */
+:root {
+  --aurora-bg: #230920;
+  --aurora-ink: #ffeffb;
+  --aurora-muted: #d7a8cc;
+  --aurora-cyan: #fa6ac1;
+  --aurora-violet: #ee9bfc;
+  --aurora-ease: cubic-bezier(.18,.78,.22,1);
+  --aurora-surface: linear-gradient(135deg,rgba(78,28,69,.91),rgba(38,12,36,.95) 58%,rgba(60,21,64,.92));
+  --aurora-glass: linear-gradient(135deg,rgba(251,137,209,.15),rgba(241,133,239,.075) 58%,rgba(244,132,251,.12));
+}
+.BasicUI, .BasicUI .DialogButton, .BasicUI .DialogInput, .BasicUI .ApdBYSq-TZo-,
+.BasicUI ._7IQ7dO6JJsQ-, .BasicUI .jKcZfoWTIco- {
+  font-family: Cantarell, "Motiva Sans", system-ui, sans-serif !important;
+}
+.BasicUI .VCubv9Yx4Q0-:not(:disabled),
+.BasicUI .UyZdvt4zZpI-,
+.BasicUI .NpNHKlakUCs- {
+  border-radius: 12px !important;
+  background: var(--aurora-glass) !important;
+  box-shadow: inset 0 0 0 1px rgba(253,197,236,.13) !important;
+  transition: background-color 160ms var(--aurora-ease), box-shadow 160ms var(--aurora-ease), color 140ms ease !important;
+}
+.BasicUI .VCubv9Yx4Q0-:is(.gpfocus,:focus-visible):not(:disabled),
+.BasicUI .NpNHKlakUCs-:is(.gpfocus,:focus-visible),
+.BasicUI .UyZdvt4zZpI-:is(.gpfocus,:focus-visible) {
+  background: linear-gradient(130deg,#fdb4e0,#f3b6fd) !important;
+  color:#280923 !important;
+  box-shadow: inset 0 0 0 1px #fee8f6, 0 3px 10px rgba(250,93,198,.25) !important;
+}
+.BasicUI .lEqqqt0n--k- {
+  background: var(--aurora-surface) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 0 0 1px rgba(253,193,235,.20), 0 12px 40px rgba(0,0,0,.45) !important;
+}
+.BasicUI .mF7P-GaWW84- { border-radius: 100px !important; }
+.BasicUI .kYWJ-fTvdPQ- .mF7P-GaWW84-, .BasicUI .mF7P-GaWW84-.kYWJ-fTvdPQ- {
+  background: linear-gradient(100deg,#f54db7,#ed8cfb) !important;
+}
+.BasicUI ._1MCEBwX9aDk- {
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 2px rgba(253,182,231,.25),0 3px 6px rgba(0,0,0,.3) !important;
+}
+.BasicUI .bhfWNpXbH4Q- { border-radius: 999px !important; }
+.BasicUI .ClGEWqq4TSI- {
+  font-family: Cantarell,"Motiva Sans",sans-serif !important;
+  border-radius: 12px !important;
+  transition: background-color 160ms ease, box-shadow 160ms ease !important;
+}
+.BasicUI .ClGEWqq4TSI-.PCyR5hQQwH4- {
+  background: linear-gradient(120deg,rgba(234,66,177,.27),rgba(234,121,251,.23)) !important;
+  color: #fee7f6 !important;
+  box-shadow: inset 0 0 0 1px rgba(251,127,205,.34) !important;
+}
+.BasicUI .ClGEWqq4TSI-.gpfocus {
+  background: linear-gradient(120deg,#fdb4e0,#f2b2fd) !important;
+  color:#280923 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+ .BasicUI .VCubv9Yx4Q0-,.BasicUI .ClGEWqq4TSI-,.BasicUI .NpNHKlakUCs- {transition-duration: 0ms !important;}
+}

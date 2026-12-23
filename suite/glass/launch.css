@@ -1,0 +1,31 @@
+/* An original short, non-looping transition during Steam's launch screen. */
+@keyframes aurora-launch-reveal {
+ from { opacity:0; transform:translateY(12px) scale(.97); }
+ to { opacity:1; transform:translateY(0) scale(1); }
+}
+.BasicUI .TMbLxXO0hoY- .b7oLKTf-hV0- {
+  animation:aurora-launch-reveal 520ms cubic-bezier(.18,.8,.24,1) both !important;
+}
+.BasicUI .TMbLxXO0hoY- .tev2Q-4jZFs- {
+  color:#fca5dd !important;
+  font-family:Cantarell,"Motiva Sans",sans-serif !important;
+}
+@media(prefers-reduced-motion:reduce) {
+ .BasicUI .TMbLxXO0hoY- .b7oLKTf-hV0- {animation:none !important;}
+}
+
+
+/* Aurora light launch: retain the native controller illustration and loading
+   spinner, but avoid per-frame SVG radius and stroke-width relayout. */
+@keyframes aurora-controller-static-pulse {
+  0%,100% { opacity:.68; }
+  50% { opacity:1; }
+}
+.BasicUI .TMbLxXO0hoY- svg .PtZQWjGf9c4-,
+.BasicUI .TMbLxXO0hoY- svg .V8fQ3P0kB14- {
+  animation:aurora-controller-static-pulse 3s ease-in-out infinite !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .BasicUI .TMbLxXO0hoY- svg .PtZQWjGf9c4-,
+  .BasicUI .TMbLxXO0hoY- svg .V8fQ3P0kB14- { animation:none!important; }
+}

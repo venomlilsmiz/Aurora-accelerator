@@ -1,0 +1,62 @@
+/* Keep Steam's menu geometry and navigation mechanics; restyle surfaces only. */
+.BasicUI .cTzdmBsj0u8- {
+  background:var(--aurora-surface) !important;
+  border-radius:0 22px 22px 0 !important;
+  box-shadow:inset 0 0 0 1px rgba(253,190,233,.17),6px 12px 30px rgba(0,0,0,.34) !important;
+  transition-duration:260ms,260ms,200ms !important;
+}
+.BasicUI .K8qCeOKfwRI- {
+  box-sizing:border-box !important;
+  width:calc(100% - 14px) !important;
+  margin-inline:7px !important;
+  border-radius:13px !important;
+  padding-inline:17px 13px !important;
+  transition:transform 160ms var(--aurora-ease),background-color 160ms ease,box-shadow 160ms ease !important;
+}
+.BasicUI .K8qCeOKfwRI-.WgvoAYtkUc0- {
+  background:var(--aurora-glass) !important;
+  box-shadow:inset 0 0 0 1px rgba(252,149,217,.28) !important;
+  transform:scale(1.015) !important;
+}
+.BasicUI .K8qCeOKfwRI-:is(.gpfocus,:focus-visible) {
+  background:linear-gradient(125deg,rgba(248,88,193,.34),rgba(229,100,249,.32)) !important;
+  box-shadow:inset 0 0 0 1px rgba(252,172,224,.6) !important;
+  color:#fff3fb !important;
+  transform:scale(1.015) !important;
+  animation:none !important;
+}
+.BasicUI .Ky5f7imkfko- {color:#e9a3d3 !important;}
+.BasicUI .K8qCeOKfwRI-:is(.WgvoAYtkUc0-,.gpfocus) .Ky5f7imkfko- {
+  color:#fc9fd6 !important;
+  filter:drop-shadow(0 0 4px rgba(249,73,181,.3)) !important;
+}
+.BasicUI .niyvQOS3y0E- {font-family:Cantarell,"Motiva Sans",sans-serif !important;}
+.BasicUI .QC-urYkMmYw- {
+  background: var(--aurora-surface) !important;
+  border-radius:22px 0 0 22px !important;
+  box-shadow:inset 0 0 0 1px rgba(253,174,228,.15),-6px 10px 28px rgba(0,0,0,.30) !important;
+}
+.BasicUI .ldDpFgRYF7Q- {
+  background:linear-gradient(120deg,#481c41,#371b3b) !important;
+  color:#feeffa !important;
+  box-shadow:0 3px 10px rgba(30,6,27,.28) !important;
+  font-family:Cantarell,"Motiva Sans",sans-serif !important;
+  font-weight:650 !important;
+}
+.BasicUI .l4IWPS38dy4- {background:rgba(35,7,30,.22) !important;}
+.BasicUI .TjZx2D7-FNc- {
+  border-radius:12px !important;
+  transition: background-color 160ms ease,box-shadow 160ms ease,color 160ms ease !important;
+}
+.BasicUI .TjZx2D7-FNc-.B6ml0O2d8aA-, .BasicUI .TjZx2D7-FNc-.gpfocus {
+  background:linear-gradient(140deg,rgba(250,90,196,.26),rgba(240,111,251,.22)) !important;
+  color:#fed5ee !important;
+  box-shadow: inset 0 0 0 1px rgba(251,136,210,.24) !important;
+}
+.BasicUI .cGtmpwuGgRg- {
+  border-radius:12px !important;
+  background:rgba(251,132,223,.045) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+ .BasicUI .K8qCeOKfwRI-,.BasicUI .TjZx2D7-FNc- {transition-duration:0ms !important;}
+}

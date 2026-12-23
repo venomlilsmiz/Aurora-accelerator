@@ -1,0 +1,151 @@
+/* Home shell only. Existing game covers and hero artwork remain untouched. */
+.BasicUI .Atj4xeM5i3U-._0ndGx7c-LXc- {
+  background: radial-gradient(ellipse at 6% 8%,rgba(138,17,106,.62),transparent 48%),
+              radial-gradient(ellipse at 100% 70%,rgba(123,35,129,.38),transparent 52%),
+              linear-gradient(155deg,#21081f,#2c0f27 54%,#270f26) !important;
+}
+.BasicUI .fWRX0yh9hj0- { color: #feeaf8 !important; }
+.BasicUI .fWRX0yh9hj0-::before,
+.BasicUI .fWRX0yh9hj0-.xgLEJxC2C-8-.gpfocuswithin::before {
+  background: linear-gradient(90deg,rgba(40,9,35,.84),rgba(60,29,65,.80)) !important;
+  backdrop-filter: blur(12px) saturate(130%) !important;
+  border-bottom: 1px solid rgba(252,174,232,.14) !important;
+  border-radius: 0 0 18px 18px !important;
+}
+.BasicUI .vGRvdhutMFg- {
+  border-radius: 12px !important;
+  background: rgba(251,129,221,.09) !important;
+  box-shadow: inset 0 0 0 1px rgba(252,170,231,.14) !important;
+  font-family:Cantarell,"Motiva Sans",sans-serif !important;
+  transition: background-color 160ms ease,box-shadow 160ms ease !important;
+}
+.BasicUI .b2KPbm3TAf0- {
+  font-family: Cantarell,"Motiva Sans",sans-serif !important;
+  border-radius: 12px !important;
+  transition: background-color 160ms ease, color 160ms ease !important;
+}
+.BasicUI .b2KPbm3TAf0-.gpfocus {
+  background: rgba(250,109,201,.20) !important;
+  color:#fedef1 !important;
+}
+.BasicUI ._7byyHZsSfW4- {
+  background: linear-gradient(90deg,rgba(35,8,31,.91),rgba(44,20,46,.91)) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+  border-top:1px solid rgba(252,171,230,.16) !important;
+  border-image:none !important;
+  border-radius: 18px 18px 0 0 !important;
+  font-family:Cantarell,"Motiva Sans",sans-serif !important;
+}
+.BasicUI .ErgydTLYErw- {
+  padding-inline:3.4vw !important;
+  color:#feedf9 !important;
+}
+.BasicUI .y9ShD0nWsSA- {
+  font-family:Cantarell,"Motiva Sans",sans-serif !important;
+  font-weight:600 !important;
+  letter-spacing:.025em !important;
+}
+.BasicUI .Q6pMVWlnU08- ._8yMpZzQWXLQ-.gpfocus {
+  box-shadow: 0 0 0 2px rgba(252,156,216,.85),0 5px 15px rgba(0,0,0,.4) !important;
+  transition-duration:200ms !important;
+}
+.BasicUI ._7VxhS0Xvkcw- {
+  border-radius:14px !important;
+  background:var(--aurora-glass) !important;
+  box-shadow:inset 0 0 0 1px rgba(253,177,232,.12) !important;
+}
+.BasicUI .r2w4HVFJ6y8- {border-radius:0 0 14px 14px !important;}
+/* The existing glass overlay is retained but its blur is reduced. */
+._85W1mzCisHc-.U-ZDWOhehX4- {
+  background: rgba(25,3,22,.58) !important;
+}
+._85W1mzCisHc-.halRySDxfH4- {
+  backdrop-filter: blur(10px) saturate(115%) !important;
+}
+
+/* Aurora Glass Dashboard — home-only layout, uses native Steam navigation. */
+.BasicUI:has(.TDMpZDgcBTU-) .Atj4xeM5i3U-._0ndGx7c-LXc- {
+ background:radial-gradient(ellipse at 3% 7%,rgba(166,9,120,.72),transparent 49%),
+            radial-gradient(ellipse at 91% 65%,rgba(163,38,169,.46),transparent 55%),
+            radial-gradient(ellipse at 45% 107%,rgba(168,13,104,.22),transparent 51%),
+            #21071e !important;
+}
+/* The toolbar floats above the hero; expand its surface if search gains focus. */
+.BasicUI:has(.TDMpZDgcBTU-) .fWRX0yh9hj0- {
+ top:7px !important;
+ left:12px !important;
+ right:12px !important;
+ width:calc(100% - 24px) !important;
+}
+.BasicUI:has(.TDMpZDgcBTU-) .fWRX0yh9hj0-::before {
+ left:auto !important;
+ right:0 !important;
+ width:min(40vw,420px) !important;
+ border-radius:999px !important;
+ opacity:1 !important;
+ background:linear-gradient(125deg,rgba(123,53,107,.57),rgba(67,27,73,.66)) !important;
+ border:1px solid rgba(253,193,235,.24) !important;
+ box-shadow:0 3px 14px rgba(0,0,0,.25) !important;
+}
+.BasicUI:has(.TDMpZDgcBTU-) .fWRX0yh9hj0-.gpfocuswithin::before {
+ width:100% !important;
+}
+/* Preserve the full original art file; only round and highlight the UI frame. */
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ-,
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ-::before,
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ-::after {
+ border-radius:14px !important;
+}
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ- .pkvzFzigwfA- {
+ border-radius:14px !important;
+ overflow:hidden !important;
+}
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ- {
+ box-shadow:0 5px 16px rgba(0,0,0,.32) !important;
+ transition:transform 200ms var(--aurora-ease),box-shadow 200ms var(--aurora-ease) !important;
+}
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ-.gpfocus {
+ box-shadow: 0 0 0 2px rgba(252,174,221,.9),0 0 18px rgba(250,109,202,.25),0 5px 18px rgba(0,0,0,.34) !important;
+}
+.BasicUI .TDMpZDgcBTU- .Q6pMVWlnU08- .bxuznikjijI- {
+ background:linear-gradient(90deg,rgba(81,22,63,.18),transparent 58%) !important;
+ border-radius:14px !important;
+}
+.BasicUI .TDMpZDgcBTU- .t6zEpkXPr10- {
+ font-family:Cantarell,"Motiva Sans",sans-serif !important;
+ color:#fff3fb !important;
+}
+/* Floating center navigation wraps the existing What's New/Friends/Recommended tabs. */
+.BasicUI .TDMpZDgcBTU- .-PAlFCKxOLc- {
+ background:linear-gradient(120deg,rgba(124,43,102,.57),rgba(76,34,81,.61)) !important;
+ border-radius:999px !important;
+ box-shadow:inset 0 0 0 1px rgba(253,186,233,.25),0 5px 14px rgba(23,2,20,.24) !important;
+ backdrop-filter:blur(8px) saturate(130%) !important;
+}
+.BasicUI .TDMpZDgcBTU- .ClGEWqq4TSI- {
+ border-radius:999px !important;
+}
+.BasicUI .TDMpZDgcBTU- .ClGEWqq4TSI-.PCyR5hQQwH4- {
+ background:linear-gradient(115deg,rgba(250,94,197,.37),rgba(239,114,251,.40)) !important;
+ box-shadow:inset 0 0 0 1px rgba(253,191,230,.37) !important;
+}
+/* Keep all store/news navigation, but frame the promotional area with the same design. */
+.BasicUI .TDMpZDgcBTU- .z6FCTQJDaHI- {border-radius:19px !important;}
+.BasicUI:has(.TDMpZDgcBTU-) ._7byyHZsSfW4- {
+ left:15px !important;
+ right:15px !important;
+ bottom:9px !important;
+ border-radius:999px !important;
+ border:1px solid rgba(252,174,232,.23) !important;
+ background:linear-gradient(115deg,rgba(70,17,58,.92),rgba(54,23,59,.91)) !important;
+ box-shadow:0 5px 18px rgba(0,0,0,.34) !important;
+}
+@media(prefers-reduced-motion:reduce){
+ .BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ- {transition:none !important;}
+}
+
+
+/* Light, static glow; no persistent blur animation. */
+.BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ-:is(.gpfocus,:focus-visible) {
+ box-shadow:0 0 0 2px #ffd7f0,0 0 14px #fa6ac155,0 5px 16px #0006!important;
+}

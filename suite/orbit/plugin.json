@@ -1,0 +1,12 @@
+{
+  "name": "Aurora Orbit",
+  "author": "Aurora contributors",
+  "flags": [],
+  "publish": {
+    "tags": [
+      "style",
+      "local"
+    ],
+    "description": "Local circular Recent Games wheel and profile navigation."
+  }
+}

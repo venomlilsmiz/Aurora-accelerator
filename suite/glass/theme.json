@@ -1,0 +1,25 @@
+{
+  "name": "Aurora Glass",
+  "author": "Aurora contributors",
+  "version": "v1.1.0-alpha.1",
+  "description": "Saturated aurora glass surfaces, refined navigation, and fluid transitions. Keeps original game artwork.",
+  "target": "System-Wide",
+  "manifest_version": 8,
+  "inject": {
+    "shared.css": [
+      "bigpicture",
+      "QuickAccess",
+      "MainMenu"
+    ],
+    "home.css": [
+      "bigpicture"
+    ],
+    "menus.css": [
+      "QuickAccess",
+      "MainMenu"
+    ],
+    "launch.css": [
+      "bigpicture"
+    ]
+  }
+}
