@@ -1,0 +1,5 @@
+[
+  {"name":"stock","workers":6,"timeout":10,"seconds":50.16,"exit":0,"stopped":null,"timeout_messages":0,"compiled":2737,"total":8873,"skipped":1374,"cached":0,"clean_crashes":12,"dirty_crashes":0},
+  {"name":"eight-workers","workers":8,"timeout":60,"seconds":51.12,"exit":0,"stopped":null,"timeout_messages":0,"compiled":5365,"total":7768,"skipped":2403,"cached":0,"clean_crashes":0,"dirty_crashes":0},
+  {"name":"longer-timeout","workers":6,"timeout":60,"seconds":55.52,"exit":0,"stopped":null,"timeout_messages":0,"compiled":5255,"total":7627,"skipped":2372,"cached":0,"clean_crashes":0,"dirty_crashes":0}
+]

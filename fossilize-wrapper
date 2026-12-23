@@ -1,0 +1,32 @@
+#!/bin/bash
+# AURORA_ACCELERATOR_PREVIEW_V1: only forwards and adjusts a verified Deadlock replay.
+set -u
+here="$(cd -- "$(dirname -- "$0")" && pwd -P)" || exit 126
+original="$here/fossilize_replay.aurora-preview-original"
+root="$HOME/.local/share/aurora-accelerator-preview"
+args=("$@")
+target=0; master=0; shared=0; control=0; deadlines=0; idx=-1
+for ((i=0;i<${#args[@]};i++)); do
+  case "${args[i]}" in
+    /*/steamapps/shadercache/1422450/*) target=1 ;;
+    --master-process) ((master+=1)) ;;
+    --shmem-fd)
+      if ((i+1<${#args[@]})) && [[ "${args[i+1]}" =~ ^[0-9]+$ ]]; then ((shared+=1)); fi ;;
+    --control-fd)
+      if ((i+1<${#args[@]})) && [[ "${args[i+1]}" =~ ^[0-9]+$ ]]; then ((control+=1)); fi ;;
+    --timeout-seconds) ((deadlines+=1)); idx=$((i+1)) ;;
+    --timeout-seconds=*) ((deadlines+=1)) ;;
+  esac
+done
+if [[ -f "$root/enabled" ]] &&
+   ((target==1 && master==1 && shared==1 && control==1 && deadlines==1 && idx>0 && idx<${#args[@]})) &&
+   [[ "${args[idx]}" == 10 ]]; then
+  args[idx]=60
+  # Local-only last-launch status. Failure to write never blocks replay.
+  if [[ -d "$root" && -w "$root" ]]; then
+    ( umask 077; printf '%s\t1422450\t60\n' "$(date -Is)" > "$root/.launch.$$" &&
+       mv -f -- "$root/.launch.$$" "$root/last-launch.tsv" ) 2>/dev/null || true
+  fi
+fi
+# No persistent worker, polling, elevated permissions, cache deletion or game changes.
+exec "$original" "${args[@]}"
