@@ -9,6 +9,7 @@ def assess(workspace, journal_path):
     actions = []
     if report["state"] != "unfinished":
         return {"state": report["state"], "files": actions}
+    applied = {item.get("name"): item for item in report["records"] if item["event"] == "applied"}
     for item in report["records"]:
         if item["event"] != "intent":
             continue
@@ -21,7 +22,12 @@ def assess(workspace, journal_path):
         elif not path.exists():
             status = "absent"
         elif path.is_file() and digest(path) == item.get("digest"):
-            status = "matching_content_review_ownership"
+            proof = applied.get(name, {})
+            stat = path.stat()
+            if (proof.get("device"), proof.get("inode"), proof.get("digest")) == (stat.st_dev, stat.st_ino, item.get("digest")):
+                status = "recorded_identity_matches_review_required"
+            else:
+                status = "matching_content_review_ownership"
         else:
             status = "conflict"
         actions.append({"name": name, "status": status})
