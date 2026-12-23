@@ -7,3 +7,8 @@ last-launch.tsv
 enabled
 control.lock
 *.aurora-preview-original
+request-*.json
+report-*.json
+install.json
+auto-train
+isolated-*/

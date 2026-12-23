@@ -1,5 +1,7 @@
 # Aurora Accelerator
 
+> **Adaptive Engine development branch:** see [ADAPTIVE-DEVELOPMENT.md](ADAPTIVE-DEVELOPMENT.md) for the experimental 2.0 work. The original release instructions below describe 0.1.0 only.
+
 **A reversible shader replay tuning experiment for Linux gaming handhelds.**
 
 `0.1.0-alpha.1` · MIT · Independent community project

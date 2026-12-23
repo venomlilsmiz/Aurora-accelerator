@@ -1,0 +1,90 @@
+import os, sys, tempfile, unittest, hashlib, subprocess
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import adaptive_engine as a
+
+HW={"fingerprint":"fixture","threads":8,"ram_mib":11000,"gpu":[{"driver":"amdgpu"}],"icds":[]}
+class Adaptive(unittest.TestCase):
+    def setUp(self):
+        d=tempfile.TemporaryDirectory();self.addCleanup(d.cleanup);self.home=Path(d.name)
+        self.root=a.private_root(self.home);(self.root/"enabled").touch();(self.root/"auto-train").touch()
+        self.db=self.home/"steamapps/shadercache/1234/input.foz";self.db.parent.mkdir(parents=True);self.db.write_bytes(b"fake")
+        self.args=[str(self.db),"--master-process","--shmem-fd","8","--control-fd","9","--num-threads","6","--timeout-seconds","10","--other","with space"]
+        self.req=a.parse_replay(self.args)
+    def results(self,total=100,base_time=10,tuned_time=8):
+        return [dict(workers=w,timeout=t,baseline=w==6 and t==10,exit=0,stopped=None,seconds=elapsed,compiled=total,skipped=0,cached=0,total=total,clean_crashes=0,dirty_crashes=0)
+                for w,t,elapsed in [(6,10,base_time),(6,30,tuned_time),(6,30,tuned_time),(6,10,base_time)]]
+    def report(self,results):
+        key=a.profile_key(self.req,HW,a.SUPPORTED)
+        a.save(self.root/("report-"+key+".json"),dict(appid="1234",compiler=a.SUPPORTED,fingerprint="fixture",baseline=[6,10],results=results))
+    def test_unknown_app_detects_and_queues_without_altering(self):
+        self.assertEqual(self.req.appid,"1234");self.assertEqual(a.select_args(self.args,self.root,HW,a.SUPPORTED),self.args)
+        self.assertEqual(len(list(self.root.glob("request-*"))),1)
+        a.select_args(self.args,self.root,HW,a.SUPPORTED)
+        self.assertEqual(len(list(self.root.glob("request-*"))),1)
+    def test_unknown_compiler_passes(self):
+        self.assertEqual(a.select_args(self.args,self.root,HW,"new"),self.args)
+        self.assertEqual(list(self.root.glob("request-*")),[])
+    def test_disabled_passes(self):
+        (self.root/"enabled").unlink()
+        self.assertEqual(a.select_args(self.args,self.root,HW,a.SUPPORTED),self.args)
+    def test_validated_profile_changes_only_existing_options(self):
+        self.report(self.results())
+        expect=self.args.copy();expect[9]="30"
+        self.assertEqual(a.select_args(self.args,self.root,HW,a.SUPPORTED),expect)
+    def test_updated_input_invalidates(self):
+        self.report(self.results());self.db.write_bytes(b"new data")
+        self.assertEqual(a.select_args(self.args,self.root,HW,a.SUPPORTED),self.args)
+    def test_driver_change_invalidates(self):
+        self.report(self.results())
+        self.assertEqual(a.select_args(self.args,self.root,{**HW,"fingerprint":"different"},a.SUPPORTED),self.args)
+    def test_ambiguous_or_mixed_app_rejected(self):
+        self.assertIsNone(a.parse_replay(self.args+["--timeout-seconds=10"]))
+        self.assertIsNone(a.parse_replay(self.args+["/tmp/steamapps/shadercache/2/b.foz"]))
+    def test_repeats_and_consistency_required(self):
+        r=self.results();self.assertIsNotNone(a.evidence_winner(r))
+        self.assertIsNone(a.evidence_winner(r[:3]))
+        r[1]["total"]=101;self.assertIsNone(a.evidence_winner(r))
+    def test_slow_or_crashed_candidate_rejected(self):
+        self.assertIsNone(a.evidence_winner(self.results(tuned_time=9.9)))
+        r=self.results();r[1]["clean_crashes"]=1
+        self.assertIsNone(a.evidence_winner(r))
+    def test_incomplete_baseline_candidate_rules(self):
+        r=self.results(tuned_time=10)
+        for item in (r[0],r[3]):item["compiled"]=50;item["clean_crashes"]=2
+        self.assertEqual(a.evidence_winner(r)["criterion"],"more completed work in comparable time")
+        r[1]["total"]=90;self.assertIsNone(a.evidence_winner(r))
+    def test_budget(self):
+        self.assertEqual(a.candidate_settings({**HW,"ram_mib":2500,"threads":4},8,10),[(1,30),(1,60)])
+    def test_snapshot_copy_not_original(self):
+        d=self.home/"copy";d.mkdir()
+        copies=a.snapshot_inputs(self.req,d)
+        self.assertEqual(copies[0].read_bytes(),b"fake");self.assertNotEqual(copies[0],self.db)
+        self.assertEqual(self.db.read_bytes(),b"fake")
+    def test_fake_benchmark_isolated(self):
+        fake=self.home/"fake";fake.write_text("#!/bin/sh\necho 'Compile graphics 100 / 100, skipped 0, cached 0'\necho 'Clean crashes 0'\necho 'Dirty crashes 0'\n")
+        fake.chmod(0o755)
+        work=self.home/"work"
+        r=a.benchmark_one(fake,[self.db],work,6,10,True,self.home/"icd",lambda:None,limit=5)
+        self.assertEqual(r["compiled"],100);self.assertEqual(r["clean_crashes"],0);self.assertEqual(self.db.read_bytes(),b"fake")
+    def test_monitor_never_claims_spin_is_progress(self):
+        old={"1":{"start":"2","ticks":10,"parent":"0","state":"S"}}
+        new={"1":{"start":"2","ticks":110,"parent":"0","state":"R"}}
+        result=a.classify(old,new,1,100)[0];self.assertEqual(result["cpu_pct"],100)
+        self.assertIn("not proven",result["classification"])
+    def test_installer_lifecycle_and_update_guard(self):
+        steam=self.home/"steam";(steam/"ubuntu12_64").mkdir(parents=True)
+        binary=steam/"ubuntu12_64/fossilize_replay";stock=b"\x7fELFfake";binary.write_bytes(stock);binary.chmod(0o755)
+        i=a.Installer(self.home,steam,busy=lambda:False,expected=hashlib.sha256(stock).hexdigest())
+        i.install(auto=True);self.assertEqual(i.orig.read_bytes(),stock);self.assertNotEqual(binary.read_bytes(),stock)
+        self.assertIn("restored",i.restore());self.assertEqual(binary.read_bytes(),stock)
+        i.install();binary.write_bytes(b"\x7fELFnew");self.assertIn("untouched",i.restore());self.assertEqual(binary.read_bytes(),b"\x7fELFnew")
+    def test_installer_refuses_busy_or_unknown(self):
+        steam=self.home/"steam";(steam/"ubuntu12_64").mkdir(parents=True)
+        binary=steam/"ubuntu12_64/fossilize_replay";binary.write_bytes(b"\x7fELFfake")
+        i=a.Installer(self.home,steam,busy=lambda:True)
+        with self.assertRaisesRegex(RuntimeError,"Exit Steam"):i.install()
+        i.busy=lambda:False
+        with self.assertRaisesRegex(RuntimeError,"Unknown"):i.install()
+        self.assertFalse(i.orig.exists())
+if __name__=="__main__":unittest.main()

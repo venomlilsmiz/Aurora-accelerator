@@ -1,0 +1,12 @@
+[Unit]
+Description=Aurora Adaptive Engine isolated shader benchmark (opt-in)
+ConditionPathExists=%h/.local/share/aurora-adaptive-engine/auto-train
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/aurora-adaptive-engine/engine.py train-queued
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=12min
+KillMode=control-group
+NoNewPrivileges=yes

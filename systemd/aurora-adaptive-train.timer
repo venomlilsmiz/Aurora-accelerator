@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for queued Aurora shader benchmark when idle
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=15min
+AccuracySec=1min
+Persistent=false
+
+[Install]
+WantedBy=timers.target
