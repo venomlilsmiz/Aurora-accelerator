@@ -16,7 +16,7 @@ import tempfile
 import time
 from dataclasses import dataclass, asdict
 
-VERSION = "2.0.0-dev.2"
+VERSION = "2.0.0-dev.3"
 SUPPORTED = "5c5ec667c526bda3ec4cebd4c9db3a0559f7d10620f18174d51a1aa0db561805"
 MIB = 1024**2
 MAX_BYTES = 2 * 1024**3
@@ -83,6 +83,56 @@ def available_memory():
     m = re.search(r"^MemAvailable:\s+(\d+)",text(Path("/proc/meminfo")),re.M)
     return int(m.group(1)) // 1024 if m else 0
 
+def cpu_list(value):
+    result=set()
+    try:
+        for part in value.strip().split(","):
+            ends=part.split("-")
+            lo=int(ends[0]);hi=int(ends[-1])
+            if len(ends)>2 or lo<0 or hi<lo or hi>1048575 or hi-lo>4096:return set()
+            result.update(range(lo,hi+1))
+    except ValueError:return set()
+    return result
+
+def cpu_topology(allowed,root=Path("/sys/devices/system/cpu"),cpuinfo=""):
+    """Discover schedulable cores rather than guess from a processor name."""
+    cpus=set(allowed)
+    cores={};caches={};complete=True
+    for cpu in sorted(cpus):
+        base=root/f"cpu{cpu}";top=base/"topology"
+        siblings=cpu_list(text(top/"thread_siblings_list")) & cpus
+        if not siblings or cpu not in siblings:
+            complete=False;siblings={cpu}
+        key=tuple(sorted(siblings))
+        kind=text(top/"core_type")
+        capacity=text(base/"cpu_capacity")
+        cores.setdefault(key,{"threads":list(key),"type":kind if kind.isdigit() else None,
+                              "capacity":int(capacity) if capacity.isdigit() else None})
+        for index in (base/"cache").glob("index*"):
+            level=text(index/"level");ctype=text(index/"type")
+            if level not in ("2","3") or ctype not in ("Unified","Data"):continue
+            shared=cpu_list(text(index/"shared_cpu_list")) & cpus
+            size=text(index/"size")
+            if shared and size:caches[(level,ctype,tuple(sorted(shared)))]=size
+    # Inconsistent topology must not pretend that SMT threads are independent cores.
+    groups=list(cores.values())
+    if sum(len(x["threads"]) for x in groups)!=len(cpus):complete=False
+    def field(name):
+        m=re.search(r"^"+name+r"\s*:\s*(.+)$",cpuinfo,re.M);return m.group(1).strip() if m else None
+    types={g["type"] for g in groups if g["type"] is not None and g["type"]!="0"}
+    capacities={g["capacity"] for g in groups if g["capacity"] is not None}
+    vendor=field("vendor_id")
+    # Only use kernel-reported asymmetry, never inference from arbitrary model strings.
+    fast=None
+    if complete and len(capacities)>1 and all(g["capacity"] is not None for g in groups):
+        fast=sum(g["capacity"]==max(capacities) for g in groups)
+    elif complete and vendor=="GenuineIntel" and types=={"1","2"} and all(g["type"] in types for g in groups):
+        fast=sum(g["type"]=="2" for g in groups)
+    return {"vendor":vendor,"family":field("cpu family"),"model":field("model"),
+            "complete":complete,"physical_cores":len(groups) if complete else None,
+            "fast_cores":fast,"groups":groups,
+            "caches":[{"level":int(k[0]),"type":k[1],"shared_cpus":list(k[2]),"size":v} for k,v in sorted(caches.items())]}
+
 def detect_hardware():
     cpuinfo = text(Path("/proc/cpuinfo"))
     cpu = re.search(r"^model name\s*:\s*(.+)$", cpuinfo, re.M)
@@ -112,7 +162,8 @@ def detect_hardware():
         except (OSError,ValueError,KeyError,TypeError): continue
     hw={"cpu":cpu.group(1).strip() if cpu else "unknown","threads":len(os.sched_getaffinity(0)),
         "ram_mib":int(ram.group(1))//1024 if ram else 0,"gpu":gpus,
-        "kernel":os.uname().release,"machine":os.uname().machine,"icds":icds}
+        "kernel":os.uname().release,"machine":os.uname().machine,"icds":icds,
+        "topology":cpu_topology(os.sched_getaffinity(0),cpuinfo=cpuinfo)}
     hw["fingerprint"]=hashlib.sha256(json.dumps(hw,sort_keys=True).encode()).hexdigest()
     return hw
 
@@ -121,6 +172,13 @@ def candidate_settings(hw, stock_workers, stock_timeout):
     # Conservative memory budget: 512 MiB/worker plus 2 GiB reserved.
     cap=max(1,min(MAX_WORKERS,hw["threads"]-1,max(1,(hw["ram_mib"]-2048)//512)))
     workers=min(cap,stock_workers)
+    top=hw.get("topology",{})
+    if top.get("complete") and isinstance(top.get("physical_cores"),int):
+        physical=top["physical_cores"]
+        fast=top.get("fast_cores")
+        # Compare core-first against available logical threads. Counts, not CPU pinning.
+        if isinstance(fast,int) and 0<fast<physical:workers=min(cap,fast)
+        elif 0<physical<hw["threads"]:workers=min(cap,physical)
     return list(dict.fromkeys([(workers,min(60,max(stock_timeout,30))),
                                (cap,min(60,max(stock_timeout,60)))]))
 

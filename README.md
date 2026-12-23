@@ -1,6 +1,6 @@
 # Aurora Accelerator
 
-> **Adaptive Engine development branch:** see [ADAPTIVE-DEVELOPMENT.md](ADAPTIVE-DEVELOPMENT.md) for the experimental 2.0 work, including idle-Steam training (development revision 2). The original release instructions below describe 0.1.0 only.
+> **Adaptive Engine development branch:** see [ADAPTIVE-DEVELOPMENT.md](ADAPTIVE-DEVELOPMENT.md) for the experimental 2.0 work, including idle-Steam training (development revision 3). The original release instructions below describe 0.1.0 only.
 
 **A reversible shader replay tuning experiment for Linux gaming handhelds.**
 

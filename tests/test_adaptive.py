@@ -56,6 +56,30 @@ class Adaptive(unittest.TestCase):
         r[1]["total"]=90;self.assertIsNone(a.evidence_winner(r))
     def test_budget(self):
         self.assertEqual(a.candidate_settings({**HW,"ram_mib":2500,"threads":4},8,10),[(1,30),(1,60)])
+    def test_topology_smt_and_affinity(self):
+        root=self.home/"cpu"
+        for n in range(4):
+            t=root/f"cpu{n}"/"topology";t.mkdir(parents=True)
+            (t/"thread_siblings_list").write_text("0,2" if n%2==0 else "1,3")
+        top=a.cpu_topology({0,1,2,3},root,"vendor_id : AuthenticAMD\ncpu family : 25\nmodel : 144")
+        self.assertEqual(top["physical_cores"],2)
+        self.assertEqual(top["vendor"],"AuthenticAMD")
+        self.assertEqual(a.cpu_topology({0,1,2},root)["physical_cores"],2)
+        self.assertEqual(a.candidate_settings({**HW,"threads":4,"topology":top},6,10),[(2,30),(3,60)])
+    def test_hybrid_capacity_and_missing_data(self):
+        root=self.home/"cpu"
+        for n in range(4):
+            base=root/f"cpu{n}";t=base/"topology";t.mkdir(parents=True)
+            (t/"thread_siblings_list").write_text(str(n))
+            (base/"cpu_capacity").write_text("1024" if n<2 else "512")
+        top=a.cpu_topology(set(range(4)),root)
+        self.assertEqual(top["fast_cores"],2)
+        self.assertEqual(a.candidate_settings({**HW,"threads":4,"topology":top},6,10),[(2,30),(3,60)])
+        (root/"cpu0/topology/thread_siblings_list").unlink()
+        self.assertIsNone(a.cpu_topology(set(range(4)),root)["physical_cores"])
+    def test_cpu_list(self):
+        self.assertEqual(a.cpu_list("0-2,5,8-9"),{0,1,2,5,8,9})
+        self.assertEqual(a.cpu_list("1-0"),set())
     def test_snapshot_copy_not_original(self):
         d=self.home/"copy";d.mkdir()
         copies=a.snapshot_inputs(self.req,d)
