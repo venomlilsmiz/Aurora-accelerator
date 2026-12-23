@@ -109,3 +109,7 @@ portable package includes the probe. Five new tests cover opt-in, sandbox
 failure, unsupported formats, symlinks and privacy. All 35 suite and 43 engine
 tests passed in the development environment (78 total). No compiler replacement
 or persistent experimental activation was performed.
+
+## Compiler-probe Bazzite verification
+
+All 78 tests passed on Bazzite after fetching the new branch. The packaged launcher built and extracted successfully; a virtual-display GUI check exercised both the safe-mode gate and the explicit experimental button. The packaged sandbox probe detected the two options and correctly reported performance unverified. The installed stock compiler remained unchanged and the existing worker setting remained active. No live activation or diagnostics upload occurred.
