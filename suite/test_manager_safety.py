@@ -49,6 +49,32 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(assess(root, journal.path)["files"][0]["status"], "conflict")
             self.assertTrue((root / "copy").exists())
 
+    def test_identical_existing_file_not_claimed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.write_text("same")
+            target = root / "copy"
+            target.write_text("same")
+            journal = root / "journal"
+            with self.assertRaises(FileExistsError):
+                with Transaction(root, journal) as tx:
+                    tx.install_new(source, "copy")
+            self.assertEqual(target.read_text(), "same")
+            self.assertFalse(any(r["event"] == "intent" for r in Journal(journal).inspect()["records"]))
+
+    def test_committed_file_survives_later_exception(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.write_text("test")
+            with self.assertRaises(RuntimeError):
+                with Transaction(root) as tx:
+                    tx.install_new(source, "copy")
+                    tx.commit()
+                    raise RuntimeError("later error")
+            self.assertTrue((root / "copy").exists())
+
     def test_ownership_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ownership.json"
