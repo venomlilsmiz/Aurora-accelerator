@@ -214,3 +214,19 @@ edits. No compiler executable is written. Public archive checks reject private
 control names/device paths and wrapper or training files. 95 tests passed in
 the development environment; actual live clean-device worker activation remains
 unverified. Do not merge to main or publish a stable release before validation.
+
+## Public worker-only Bazzite verification
+
+All 95 tests passed on the handheld after fetching the worker-only package
+commit. The portable manager was built, dependency-checked, and installed in
+a separate versioned launcher. Its desktop shortcut was updated with a backup.
+The managed Accelerator tools were updated, standalone package status ran,
+and the GUI on a virtual 1280x720 display correctly reported the preexisting
+worker directive as unmanaged and refused enable/disable while Steam was
+running. The original Steam compiler and config were byte-for-byte unchanged.
+The manager ZIP has been published on the development branch with a separate
+SHA-256 checksum; nested archive privacy scans passed. The local and Bazzite
+builds have identical per-member bytes (ZIP compression differs). Clean-device
+live worker activation and public Orbit activation are still unverified. Do not
+replace the customized Orbit or private connection setup automatically. No reboot
+or stable release was performed.
