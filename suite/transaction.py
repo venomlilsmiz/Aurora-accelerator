@@ -1,0 +1,58 @@
+"""In-memory rollback for newly created files in an isolated workspace.
+
+Existing files are never replaced. This is not crash recovery.
+"""
+from pathlib import Path
+from hashlib import sha256
+from staging import backup_file
+
+def digest(path):
+    with path.open("rb") as stream:
+        return sha256(stream.read()).hexdigest()
+
+class Transaction:
+    def __init__(self, workspace):
+        self.root = Path(workspace).resolve(strict=True)
+        self.created = []
+        self.committed = False
+
+    def __enter__(self):
+        return self
+
+    def install_new(self, source, name):
+        if self.committed:
+            raise RuntimeError("Transaction already committed")
+        if not name or Path(name).name != name or name in (".", ".."):
+            raise ValueError("Invalid destination name")
+        destination = self.root / name
+        expected = digest(Path(source))
+        backup_file(source, destination)
+        self.created.append((destination, expected))
+        if digest(destination) != expected:
+            raise RuntimeError("Copied content failed verification")
+        return destination
+
+    def commit(self):
+        self.committed = True
+
+    def rollback(self):
+        conflicts = []
+        for path, expected in reversed(self.created):
+            try:
+                if path.is_symlink():
+                    conflicts.append(str(path))
+                elif path.exists():
+                    if path.is_file() and digest(path) == expected:
+                        path.unlink()
+                    else:
+                        conflicts.append(str(path))
+            except OSError:
+                conflicts.append(str(path))
+        return conflicts
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is not None or not self.committed:
+            conflicts = self.rollback()
+            if conflicts:
+                raise RuntimeError("Manual recovery required: " + ", ".join(conflicts)) from exc
+        return False
