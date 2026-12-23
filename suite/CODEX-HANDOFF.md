@@ -58,3 +58,29 @@ activation; build safe worker-only capability validation without replacing Steam
 executables; implement opt-in isolated compiler testing and preview-only
 diagnostics; validate via a separately approved Bazzite session. Do not merge
 to main or release until live validation is complete.
+
+## Continuation milestone — target-layout rehearsal and portable launcher
+
+Added a target-specific rehearsal that creates a **new private fake home**
+with the expected Aurora Accelerator, Decky plugin and CSS Loader theme folders.
+It stages exact package members, refuses unmanaged targets (including empty
+competing folders), checks separate ownership receipts, and uses Linux atomic
+no-replace directory publication. Each component has a durable pending intent.
+Updates/removals retain the previous directory as a backup; interruptions block
+further operations for manual review. No real home can be adopted by the public
+rehearsal constructor; no component code or Steam executable is run. These
+primitives still need validation against real Decky permissions, component
+activation/reload and the real target filesystem before a live adapter is exposed.
+
+The Tk manager now runs this target-layout rehearsal and offers a local
+allowlisted diagnostic preview and experimental planning toggle. Diagnostics
+remain local regardless of the opt-in flag. No experimental performance test
+or live optimization is enabled. Added a portable shell launcher and
+reproducible manager ZIP builder (the ZIP is a preview, not a release).
+The extracted preview passed imports, package preflights and fake-home
+installation of all three components.
+
+Validation: 30 suite tests plus 43 engine tests (73 total), Python compile,
+archive reproducibility, syntax and checksum checks. Real GUI/display and live
+Bazzite installation are still unverified. No real Steam, Decky or CSS Loader
+installation was changed, no public release was published, and main is untouched.

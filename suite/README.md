@@ -50,3 +50,15 @@ manifest. Only the isolated registry is changed; a rehearsal removal deactivates
 the selected generation and intentionally retains its files. Live activation,
 verified hardware testing, diagnostics sharing, and automated recovery are not
 enabled. Run `python3 -m unittest discover -s suite -p 'test*.py' -v` for tests.
+
+### Portable preview
+Build a deterministic runnable manager preview from a checkout:
+```sh
+python3 suite/build_manager.py /tmp/aurora-manager-preview.zip
+```
+Extract it, then run `bash "Aurora Manager/launch-manager.sh"` (Python 3 and
+Tkinter required). The launcher opens a graphical **rehearsal**, not a released
+installer. It creates a private fake home with the native target directory layout,
+validates component receipts, refuses existing unmanaged files, and keeps backup
+folders after updates or removals. Interrupted operations require manual review.
+The local diagnostics preview does not send data anywhere.

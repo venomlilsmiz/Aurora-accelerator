@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 BG, INK, MUTED, PINK, VIOLET = "#230920", "#ffeffb", "#d7a8cc", "#fa6ac1", "#ee9bfc"
 SURFACE = "#4e1c45"
 COMPONENTS = (
-    ("Accelerator", "Shader compilation and performance", ROOT.parent / "adaptive_engine.py"),
+    ("Accelerator", "Shader compilation and performance", ROOT / "packages" / "Aurora-Accelerator-2.0.0-alpha.2.zip"),
     ("Orbit", "Enhanced Steam interface", ROOT / "orbit" / "plugin.json"),
     ("Glass", "Aurora visual styling", ROOT / "glass" / "theme.json"),
 )
@@ -20,15 +20,17 @@ def main():
     root = tk.Tk()
     root.title("Aurora Suite Manager — Development preview")
     root.configure(bg=BG)
-    root.geometry("640x680")
-    root.minsize(480, 620)
+    root.geometry("640x760")
+    root.minsize(480, 680)
     def label(parent, text, size=12, color=INK, bg=BG):
         return tk.Label(parent, text=text, font=("Sans", size), fg=color, bg=bg, anchor="w")
     label(root, "A U R O R A", 24, PINK).pack(fill="x", padx=24, pady=(20,0))
     label(root, "Suite Manager · Development preview", 12, MUTED).pack(fill="x", padx=24, pady=(0,12))
     choices = {}
     status = tk.StringVar()
-    from workspace import Workspace
+    from target_install import TargetRehearsal
+    from diagnostics import preview_text
+    from capabilities import inspect, plan
     import tempfile
     from tkinter import messagebox
     rehearsal = None
@@ -82,14 +84,25 @@ def main():
             return
         try:
             if rehearsal is None:
-                rehearsal = Workspace.create(tempfile.gettempdir())
+                rehearsal = TargetRehearsal.create(tempfile.gettempdir())
             report = rehearsal.action(operation.get(), names)
-            result.set("Active in rehearsal: " + (", ".join(report["components"]) or "None"))
+            result.set("Installed in test layout: " + (", ".join(report["components"]) or "None"))
         except (OSError, ValueError, RuntimeError) as error:
             messagebox.showerror("Rehearsal stopped", str(error))
     tk.Button(root, text="Run isolated rehearsal", command=run_rehearsal,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=8).pack(fill="x", padx=24)
     tk.Label(root, textvariable=result, bg=BG, fg=MUTED, wraplength=430).pack(padx=24,pady=8)
+    experimental = tk.BooleanVar(value=False)
+    tk.Checkbutton(root, text="Experimental mode planning (no live changes)", variable=experimental,
+                   bg=BG, fg=INK, selectcolor=SURFACE, activebackground=BG,
+                   activeforeground=PINK).pack(anchor="w", padx=24)
+    def show_diagnostics():
+        report = inspect()
+        mode = plan(report, experimental=experimental.get())
+        messagebox.showinfo("Local diagnostics preview",
+                            "No data will be uploaded.\nMode: " + mode["mode"] + "\n\n" + preview_text(report))
+    tk.Button(root, text="Preview local diagnostics", command=show_diagnostics,
+              bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
     label(root, "Live installation remains disabled pending hardware validation.", 10, MUTED).pack(padx=24,pady=4)
     refresh()
     root.mainloop()

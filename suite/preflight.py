@@ -3,11 +3,13 @@ from pathlib import Path
 import json
 import platform
 import shutil
+import zipfile
 from capabilities import inspect
+from workspace import PACKAGES, read_package
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = {
-    "Accelerator": ROOT.parent / "adaptive_engine.py",
+    "Accelerator": ROOT / "packages" / PACKAGES["Accelerator"][0],
     "Orbit": ROOT / "orbit" / "plugin.json",
     "Glass": ROOT / "glass" / "theme.json",
 }
@@ -25,7 +27,12 @@ def preflight(selected, home=None):
     for name in SOURCES:
         if name not in selected:
             continue
-        checks = {"linux": linux, "source_present": SOURCES[name].is_file(), "native_steam_hint": steam}
+        try:
+            read_package(name)
+            package_valid = True
+        except (OSError, ValueError, RuntimeError, zipfile.BadZipFile):
+            package_valid = False
+        checks = {"linux": linux, "source_present": SOURCES[name].is_file(), "package_verified": package_valid, "native_steam_hint": steam}
         if name == "Orbit":
             checks["decky_directory_hint"] = plugins.is_dir()
         elif name == "Glass":
