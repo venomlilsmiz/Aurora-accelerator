@@ -1,1 +1,1 @@
-61f7a278592294ab58c4237b3a855499a04d7870efc8b1afdfd85adc03155ddc  Aurora-Manager-1.0.0-alpha.2.zip
+8d63c1af1918c86b8d915cf3d222029e8122041210ea0e16c30efdf0d389fd35  Aurora-Manager-1.0.0-alpha.3.zip

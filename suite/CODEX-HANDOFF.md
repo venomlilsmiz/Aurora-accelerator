@@ -230,3 +230,19 @@ builds have identical per-member bytes (ZIP compression differs). Clean-device
 live worker activation and public Orbit activation are still unverified. Do not
 replace the customized Orbit or private connection setup automatically. No reboot
 or stable release was performed.
+
+## Polished installer interface
+
+The manager now uses rounded pink/purple component cards, a single prominent
+install action, a dedicated review/confirmation screen, an indeterminate
+animated progress indicator driven by a background installation worker,
+and an explicit completion or review-required screen. Advanced controls,
+including rehearsal, migration review, diagnostics, compiler probe and worker
+settings, remain available in a separate window. Existing installer safety
+boundaries and package formats are unchanged. Fixed generator selection across
+all eight combinations. 96 automated tests passed locally. On Bazzite, a
+fake-home GUI simulation installed all three component file sets, captured the
+four screens, and verified independent selection and compact 480x500 layout.
+The progress capture used a temporary simulation gate, not a production delay.
+No Steam/Gaming Mode files or private controls were changed. Public Manager
+1.0.0-alpha.3 ZIP replaces the previous manager preview.
