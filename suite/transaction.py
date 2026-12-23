@@ -31,15 +31,18 @@ class Transaction:
         if not name or Path(name).name != name or name in (".", ".."):
             raise ValueError("Invalid destination name")
         destination = self.root / name
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(destination)
         expected = digest(Path(source))
         if self.journal:
             self.journal.append('intent', name=name, digest=expected)
         backup_file(source, destination)
-        self.created.append((destination, expected))
+        stat = destination.stat()
+        self.created.append((destination, expected, stat.st_dev, stat.st_ino))
         if digest(destination) != expected:
             raise RuntimeError("Copied content failed verification")
         if self.journal:
-            self.journal.append('applied', name=name, digest=expected)
+            self.journal.append('applied', name=name, digest=expected, device=stat.st_dev, inode=stat.st_ino)
         return destination
 
     def commit(self):
@@ -49,12 +52,12 @@ class Transaction:
 
     def rollback(self):
         conflicts = []
-        for path, expected in reversed(self.created):
+        for path, expected, device, inode in reversed(self.created):
             try:
                 if path.is_symlink():
                     conflicts.append(str(path))
                 elif path.exists():
-                    if path.is_file() and digest(path) == expected:
+                    if path.is_file() and (path.stat().st_dev, path.stat().st_ino) == (device, inode) and digest(path) == expected:
                         path.unlink()
                     else:
                         conflicts.append(str(path))
@@ -65,7 +68,7 @@ class Transaction:
         return conflicts
 
     def __exit__(self, exc_type, exc, tb):
-        if exc_type is not None or not self.committed:
+        if not self.committed:
             conflicts = self.rollback()
             if conflicts:
                 raise RuntimeError("Manual recovery required: " + ", ".join(conflicts)) from exc
