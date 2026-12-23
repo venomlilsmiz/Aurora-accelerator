@@ -3,6 +3,12 @@ from pathlib import Path
 from journal import Journal
 from transaction import digest
 
+def _matches(path, expected):
+    try:
+        return digest(path) == expected
+    except (OSError, ValueError):
+        return False
+
 def assess(workspace, journal_path):
     root = Path(workspace).resolve(strict=True)
     report = Journal(journal_path).inspect()
@@ -21,7 +27,7 @@ def assess(workspace, journal_path):
             status = "conflict"
         elif not path.exists():
             status = "absent"
-        elif path.is_file() and digest(path) == item.get("digest"):
+        elif path.is_file() and path.stat().st_nlink == 1 and _matches(path, item.get("digest")):
             proof = applied.get(name, {})
             stat = path.stat()
             if (proof.get("device"), proof.get("inode"), proof.get("digest")) == (stat.st_dev, stat.st_ino, item.get("digest")):

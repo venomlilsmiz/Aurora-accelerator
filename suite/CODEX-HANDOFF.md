@@ -25,3 +25,36 @@ Latest implementation commit: ecece1ef735515242621b38da77f396163a942b7.
 5. Wire actual actions into launcher, preserve palette, test independent component combinations, package one-click launcher and standalone components. Verify on Bazzite/ROG Ally with user approval before modifying live environment.
 
 No live installation was changed. No new release archive was built. All new modules are untested; do not present them as production-ready.
+
+## Continuation milestone — isolated lifecycle rehearsal
+
+Validated the original 54 tests (11 suite and 43 engine). Added a private,
+single-writer workspace, validated journal transitions and ownership records,
+pinned in-process rollback identities, and conservative uncertain-commit handling.
+Added package adapters using the existing standalone ZIPs and checksum list.
+The manager now offers install/update/remove **rehearsals**, not live actions.
+The active registry is published atomically; prior generations and interrupted
+staging files are kept for review, not automatically deleted. The package
+checksum is an integrity check relative to the supplied manifest, not publisher
+authentication. The workspace is not a security boundary against a malicious
+same-user process.
+
+Read-only capability hints distinguish ambiguous Steam layouts and unknown
+compiler formats; safe mode preserves defaults, and diagnostics opt-out does not
+block the experimental rehearsal plan. No experimental compiler execution or
+live worker tuning has been implemented in the manager. The existing legacy
+compiler guards remain in place.
+
+Validation: 21 suite tests + 43 accelerator/adaptive tests passed; Python compile
+checks and existing archive/hash/JS checks passed. All seven selection
+combinations, repeat installs, independent updates/removals, corrupted archives,
+modified files, writer contention, uncertain commit, and failed registry publish
+were exercised in temporary directories. The Tk GUI itself has not been tested
+on a handheld/display. No release or live Steam modification was made.
+
+Next: review the private-workspace threat model and durability/fault matrix;
+design target-specific live adapters with verified ownership and explicit
+activation; build safe worker-only capability validation without replacing Steam
+executables; implement opt-in isolated compiler testing and preview-only
+diagnostics; validate via a separately approved Bazzite session. Do not merge
+to main or release until live validation is complete.

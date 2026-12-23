@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import platform
 import shutil
+from capabilities import inspect
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = {
@@ -32,6 +33,8 @@ def preflight(selected, home=None):
         else:
             checks["python_available"] = shutil.which("python3") is not None
         result[name] = {"checks": checks, "status": "unverified" if all(checks.values()) else "needs_review"}
+        if name == "Accelerator":
+            result[name]["capabilities"] = inspect(home)
     return result
 
 if __name__ == "__main__":

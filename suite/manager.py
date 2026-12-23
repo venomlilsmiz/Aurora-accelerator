@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aurora Suite Manager: read-only graphical preview (MIT, Aurora contributors)."""
+"""Aurora Suite Manager: isolated graphical package rehearsal (MIT, Aurora contributors)."""
 import tkinter as tk
 from pathlib import Path
 import json
@@ -20,14 +20,20 @@ def main():
     root = tk.Tk()
     root.title("Aurora Suite Manager — Development preview")
     root.configure(bg=BG)
-    root.geometry("640x560")
-    root.minsize(420, 480)
+    root.geometry("640x680")
+    root.minsize(480, 620)
     def label(parent, text, size=12, color=INK, bg=BG):
         return tk.Label(parent, text=text, font=("Sans", size), fg=color, bg=bg, anchor="w")
     label(root, "A U R O R A", 24, PINK).pack(fill="x", padx=24, pady=(20,0))
     label(root, "Suite Manager · Development preview", 12, MUTED).pack(fill="x", padx=24, pady=(0,12))
     choices = {}
     status = tk.StringVar()
+    from workspace import Workspace
+    import tempfile
+    from tkinter import messagebox
+    rehearsal = None
+    result = tk.StringVar(value="No rehearsal workspace created.")
+    operation = tk.StringVar(value="install")
     def refresh():
         names = selection_plan([n for n,v in choices.items() if v.get()])
         status.set("Selected: " + (", ".join(names) if names else "None"))
@@ -53,12 +59,38 @@ def main():
             lines.append(name + ": " + item["status"].replace("_", " "))
             for check, passed in item["checks"].items():
                 lines.append("  " + check.replace("_", " ") + ": " + ("found" if passed else "review"))
+            if name == "Accelerator":
+                lines.append("  Compiler: " + item["capabilities"]["compiler"] + " (not verified)")
+                lines.append("  Safe mode: Steam defaults retained")
         messagebox.showinfo("Installation plan", "\n".join(lines) +
                             "\n\nDetection is preliminary, not a compatibility guarantee. No changes made.")
     preview = tk.Button(root, text="Preview installation plan", command=show_plan,
                         bg=PINK, fg=BG, activebackground=VIOLET, padx=12, pady=8)
     preview.pack(fill="x", padx=24)
-    label(root, "Installation, updates and recovery are not enabled in this preview.", 10, MUTED).pack(padx=24,pady=12)
+    label(root, "Isolated package rehearsal · never modifies Steam", 12, VIOLET).pack(fill="x", padx=24, pady=(14,4))
+    actions = tk.Frame(root, bg=BG)
+    actions.pack(fill="x", padx=24)
+    for action in ("install", "update", "remove"):
+        tk.Radiobutton(actions, text=action.title(), variable=operation, value=action,
+                       bg=BG, fg=INK, selectcolor=SURFACE, activebackground=BG,
+                       activeforeground=PINK).pack(side="left")
+    def run_rehearsal():
+        nonlocal rehearsal
+        names = selection_plan([n for n,v in choices.items() if v.get()])
+        if not names:
+            messagebox.showwarning("Select components", "Select at least one component.")
+            return
+        try:
+            if rehearsal is None:
+                rehearsal = Workspace.create(tempfile.gettempdir())
+            report = rehearsal.action(operation.get(), names)
+            result.set("Active in rehearsal: " + (", ".join(report["components"]) or "None"))
+        except (OSError, ValueError, RuntimeError) as error:
+            messagebox.showerror("Rehearsal stopped", str(error))
+    tk.Button(root, text="Run isolated rehearsal", command=run_rehearsal,
+              bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=8).pack(fill="x", padx=24)
+    tk.Label(root, textvariable=result, bg=BG, fg=MUTED, wraplength=430).pack(padx=24,pady=8)
+    label(root, "Live installation remains disabled pending hardware validation.", 10, MUTED).pack(padx=24,pady=4)
     refresh()
     root.mainloop()
 

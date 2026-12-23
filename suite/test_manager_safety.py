@@ -44,7 +44,7 @@ class SafetyTests(unittest.TestCase):
             root = Path(tmp)
             journal = Journal(root / "journal")
             journal.append("begin")
-            journal.append("intent", name="copy", digest="unknown")
+            journal.append("intent", name="copy", digest="0" * 64)
             (root / "copy").write_text("existing")
             self.assertEqual(assess(root, journal.path)["files"][0]["status"], "conflict")
             self.assertTrue((root / "copy").exists())
@@ -78,7 +78,7 @@ class SafetyTests(unittest.TestCase):
     def test_ownership_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ownership.json"
-            data = record_component(load(path), "Glass", "1", {"theme": "digest"})
+            data = record_component(load(path), "Glass", "1", {"theme": "a" * 64})
             save(path, data)
             self.assertEqual(load(path), data)
 

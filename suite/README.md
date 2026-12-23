@@ -26,3 +26,27 @@ Do not overwrite an existing component without first backing it up. No system-le
 The original private control bridge has been removed from the public UI. Orbit's shader status is read-only; enable/disable/restore Accelerator using its documented CLI instead. No telemetry or external network requests are included; Orbit uses an existing loopback Steam debugging endpoint and requires a trusted local Decky environment. Animated avatars and original game art are rendered by Steam. CSS Loader theme changes are separate from Orbit.
 
 License: MIT, Aurora contributors.
+
+## Suite Manager development rehearsal
+
+Run `python3 suite/manager.py` from a repository checkout with Python/Tkinter.
+The independent component controls can install, update, or remove packages in a
+new private local **rehearsal** workspace only. Nothing is copied into Steam,
+Decky, or CSS Loader; packages are not executed. The original pink/purple palette
+is retained. Existing and interrupted generations are kept as backups.
+
+CLI example (from the repository root):
+
+```sh
+workspace=$(python3 suite/workspace.py --workspace /tmp create)
+python3 suite/workspace.py --workspace "$workspace" install Orbit Glass
+python3 suite/workspace.py --workspace "$workspace" status
+python3 suite/workspace.py --workspace "$workspace" remove Glass
+```
+
+The manager verifies package members and the accompanying checksum manifest.
+This detects accidental corruption, not a maliciously replaced publisher
+manifest. Only the isolated registry is changed; a rehearsal removal deactivates
+the selected generation and intentionally retains its files. Live activation,
+verified hardware testing, diagnostics sharing, and automated recovery are not
+enabled. Run `python3 -m unittest discover -s suite -p 'test*.py' -v` for tests.
