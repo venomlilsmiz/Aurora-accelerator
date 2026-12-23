@@ -84,3 +84,7 @@ Validation: 30 suite tests plus 43 engine tests (73 total), Python compile,
 archive reproducibility, syntax and checksum checks. Real GUI/display and live
 Bazzite installation are still unverified. No real Steam, Decky or CSS Loader
 installation was changed, no public release was published, and main is untouched.
+
+## Bazzite validation milestone
+
+The portable preview was built and extracted on a real Bazzite system. All 73 automated tests passed there, the launcher dependency check passed, and a Tk GUI smoke test using a virtual display exercised install/remove of all three components and the local diagnostic preview. A final read-only comparison confirmed that existing installed UI files, the Steam worker configuration and the original compiler were unchanged. No live package activation, compiler performance benchmark or on-screen Gaming Mode UI test was performed. Live replacement remains gated because an existing customized installation must not be overwritten. Only aggregate test outcomes are recorded here; no diagnostic payload or user-specific paths are included.
