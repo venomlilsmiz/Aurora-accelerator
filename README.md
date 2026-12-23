@@ -4,7 +4,7 @@ Aurora is an independent MIT-licensed Linux Gaming Mode customization project.
 The public preview contains four independent pieces: Aurora Manager, Orbit,
 Glass and Accelerator. See [suite/README.md](suite/README.md) for the current
 installation instructions, and [worker-only control](suite/WORKER-ONLY.md)
-for Accelerator. [Download the portable manager preview](suite/downloads/Aurora-Manager-1.0.0-alpha.5.zip), extract it and run the included launch-manager.sh using Bash. Build the portable manager using
+for Accelerator. [Download the portable manager preview](suite/downloads/Aurora-Manager-1.0.0-alpha.6.zip), extract it and run the included launch-manager.sh using Bash. Build the portable manager using
 `python3 suite/build_manager.py /tmp/aurora-manager-preview.zip`.
 
 **The current distribution never installs or replaces Steam executables.**

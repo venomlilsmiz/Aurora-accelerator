@@ -261,3 +261,21 @@ privilege escalation, automatic Steam shutdown, or executable change occurs.
 A local activation note and previous guide are available after closing the
 installer. Existing managed-file update/remove operations remain separate.
 99 automated tests passed locally. Manager preview alpha.4 replaces alpha.3.
+
+## Orbit header backplate hotfix
+
+Reported bug: an empty elongated pink pill at the upper right of the Orbit home.
+Live computed styles identified the older Glass header ::before rule winning
+against the bubble-hiding rule when a second stylesheet was present. Scope the
+higher-specificity suppression to the active Orbit marker and header ID, set
+content:none, opacity:0 and pointer-events:none for idle and focused states.
+The fix is included in both public Glass and Orbit (1.1.0-alpha.2); Orbit runtime
+version 5 forces reload of the revised script. Other pages and Glass-only mode
+are not targeted. Live verification confirmed the backplate no longer generates
+content in idle or focused states, the nine header children remain unchanged,
+Orbit and existing device-local controls stay active. The customized active
+Glass file was backed up and patched; because its loader did not refresh
+immediately, a matching live-session CSS rule was applied as well. Persistent
+loader refresh after restart remains to be verified; no reboot was performed.
+100 local automated tests passed, including a package regression check.
+No private remote-control code is included in the public archives.

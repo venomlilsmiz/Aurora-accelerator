@@ -149,3 +149,12 @@
 .BasicUI .TDMpZDgcBTU- ._8yMpZzQWXLQ-:is(.gpfocus,:focus-visible) {
  box-shadow:0 0 0 2px #ffd7f0,0 0 14px #fa6ac155,0 5px 16px #0006!important;
 }
+
+/* Orbit owns the independent status bubbles; suppress the obsolete group backplate. */
+.BasicUI:has([data-aurora-true-orbit]) #header.fWRX0yh9hj0-::before,
+.BasicUI:has([data-aurora-true-orbit]) #header.fWRX0yh9hj0-.gpfocuswithin::before {
+ content:none !important;
+ opacity:0 !important;
+ backdrop-filter:none !important;
+ pointer-events:none !important;
+}

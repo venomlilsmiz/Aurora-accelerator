@@ -1,7 +1,7 @@
 {
   "name": "Aurora Glass",
   "author": "Aurora contributors",
-  "version": "v1.1.0-alpha.1",
+  "version": "v1.1.0-alpha.2",
   "description": "Saturated aurora glass surfaces, refined navigation, and fluid transitions. Keeps original game artwork.",
   "target": "System-Wide",
   "manifest_version": 8,

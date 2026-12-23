@@ -103,10 +103,13 @@
  max-height:48px !important;
  gap:7px !important;
 }
-.BasicUI:has([data-aurora-true-orbit]) .fWRX0yh9hj0-::before,
-.BasicUI:has([data-aurora-true-orbit]) .fWRX0yh9hj0-.gpfocuswithin::before {
+/* Orbit owns the independent status bubbles; suppress the obsolete group backplate. */
+.BasicUI:has([data-aurora-true-orbit]) #header.fWRX0yh9hj0-::before,
+.BasicUI:has([data-aurora-true-orbit]) #header.fWRX0yh9hj0-.gpfocuswithin::before {
+ content:none !important;
  opacity:0 !important;
  backdrop-filter:none !important;
+ pointer-events:none !important;
 }
 .BasicUI:has([data-aurora-true-orbit]) .fWRX0yh9hj0- > :is(.xoD0HmS4Uks-,.b2KPbm3TAf0-) {
  opacity:0 !important;
@@ -545,7 +548,7 @@
       if(state?.games&&state.original){state.games.splice(0,state.games.length,...state.original);try{state.dispatch(state.original.find(x=>x&&x!==state.selected)||state.original[0]);}catch(_){}}
       delete window.__auroraTrueOrbit;
     },
-    verify(){return {active:!!rootRef,items:activeGrid?.querySelectorAll("[data-aurora-slot]").length,selected:last,list:state?.games?.slice(),applied,wrap:!!rowPatch,header:!!headerPatch,version:4};},
+    verify(){return {active:!!rootRef,items:activeGrid?.querySelectorAll("[data-aurora-slot]").length,selected:last,list:state?.games?.slice(),applied,wrap:!!rowPatch,header:!!headerPatch,version:5};},
     refresh:schedule
   };
   schedule();

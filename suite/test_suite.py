@@ -19,13 +19,21 @@ class SuiteTests(unittest.TestCase):
             if p.suffix==".js":subprocess.run(["node","--check",str(p)],check=True)
             if p.suffix==".py":ast.parse(s)
             if p.suffix==".css":self.assertEqual(s.count("{"),s.count("}"))
+    def test_orbit_header_backplate_suppressed_in_both_components(self):
+        for file in ("glass/home.css","orbit/wheel.js"):
+            css=(ROOT/file).read_text()
+            for selector in ("#header.fWRX0yh9hj0-::before","#header.fWRX0yh9hj0-.gpfocuswithin::before"):
+                self.assertIn(".BasicUI:has([data-aurora-true-orbit]) "+selector,css)
+            self.assertRegex(css,r"#header\.fWRX0yh9hj0-\.gpfocuswithin::before\s*\{\s*content:none !important;\s*opacity:0 !important;")
+        self.assertIn("VERSION = 5",(ROOT/"orbit/main.py").read_text())
+        self.assertIn("version:5}",(ROOT/"orbit/wheel.js").read_text())
     def test_package_contents(self):
-        for name,directory in [("Aurora-Orbit-1.1.0-alpha.1.zip","AuroraOrbit/"),("Aurora-Glass-1.1.0-alpha.1.zip","Aurora Glass/"),("Aurora-Accelerator-2.1.0-alpha.1.zip","Aurora Accelerator/")]:
+        for name,directory in [("Aurora-Orbit-1.1.0-alpha.2.zip","AuroraOrbit/"),("Aurora-Glass-1.1.0-alpha.2.zip","Aurora Glass/"),("Aurora-Accelerator-2.1.0-alpha.1.zip","Aurora Accelerator/")]:
             with zipfile.ZipFile(ROOT/"packages"/name) as z:
                 self.assertIsNone(z.testzip())
                 self.assertTrue(all(x.startswith(directory) for x in z.namelist()))
                 self.assertTrue(all(".." not in Path(x).parts for x in z.namelist()))
-        with zipfile.ZipFile(ROOT/"packages/Aurora-Suite-1.0.0-alpha.2.zip") as z:
+        with zipfile.ZipFile(ROOT/"packages/Aurora-Suite-1.0.0-alpha.3.zip") as z:
             self.assertIsNone(z.testzip())
             self.assertTrue(all(any(x.startswith(d) for x in z.namelist()) for d in ["AuroraOrbit/","Aurora Glass/","Aurora Accelerator/"]))
     def test_public_archives_exclude_private_controls_and_wrappers(self):
