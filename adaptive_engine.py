@@ -16,7 +16,7 @@ import tempfile
 import time
 from dataclasses import dataclass, asdict
 
-VERSION = "2.0.0-dev.1"
+VERSION = "2.0.0-dev.2"
 SUPPORTED = "5c5ec667c526bda3ec4cebd4c9db3a0559f7d10620f18174d51a1aa0db561805"
 MIB = 1024**2
 MAX_BYTES = 2 * 1024**3
@@ -124,15 +124,20 @@ def candidate_settings(hw, stock_workers, stock_timeout):
     return list(dict.fromkeys([(workers,min(60,max(stock_timeout,30))),
                                (cap,min(60,max(stock_timeout,60)))]))
 
-def safety(busy):
-    if busy(): return "Steam or a game/replay is active"
-    if available_memory()<1536: return "low available RAM"
+def cpu_temperature():
+    readings=[]
     for h in Path("/sys/class/hwmon").glob("hwmon*"):
         if text(h/"name") in ("k10temp","coretemp"):
             for t in h.glob("temp*_input"):
-                try:
-                    if int(text(t))>=90000: return "CPU temperature >=90 C"
-                except ValueError: pass
+                try:readings.append(int(text(t))/1000)
+                except ValueError:pass
+    return max(readings,default=None)
+
+def safety(busy):
+    if busy(): return "Steam/game/replay is active"
+    if available_memory()<1536: return "low available RAM"
+    if (temp:=cpu_temperature()) is not None and temp>=90:
+        return "CPU temperature >=90 C"
     for b in Path("/sys/class/power_supply").glob("BAT*"):
         try:
             if text(b/"status")=="Discharging" and int(text(b/"capacity"))<=5:
@@ -140,22 +145,53 @@ def safety(busy):
         except ValueError: pass
     return None
 
-def steam_busy():
-    for p in Path("/proc").glob("[0-9]*"):
+def wait_for_headroom(busy,limit=30,clock=time.monotonic,sleep=time.sleep):
+    """Start each run at <=80 C where sensors exist, never wait through a live game."""
+    deadline=clock()+limit
+    while True:
+        if (reason:=safety(busy)):raise TrainingDeferred(reason)
+        temp=cpu_temperature()
+        if temp is None or temp<=80:return
+        if clock()>=deadline:raise TrainingDeferred("waiting for CPU cooldown")
+        sleep(min(1,max(0,deadline-clock())))
+
+def process_busy(comm,args,env,allow_idle_steam=False):
+    """Classify only observed process evidence; not a universal game detector."""
+    name=comm.lower()
+    argv0=args[0].lower() if args else b""
+    if name.startswith(("fossilize", "deadlock", "wine", "proton", "pressure-vessel", "pv-bwrap")):
+        return True
+    if b"fossilize_replay" in argv0 or any(arg.startswith(b"/") and b"/steamapps/common/" in arg.lower() for arg in args):
+        return True
+    for value in env:
+        key,sep,val=value.partition(b"=")
+        if sep and key in (b"SteamAppId",b"SteamGameId",b"SteamOverlayGameId",b"STEAM_COMPAT_APP_ID") and val.isdigit() and int(val)>0:
+            return True
+    if name in {"steam","steamwebhelper"}:
+        return not allow_idle_steam or b"-applaunch" in args
+    return False
+
+def steam_busy(allow_idle_steam=False,proc_root=Path("/proc")):
+    for p in proc_root.glob("[0-9]*"):
         try:
-            if p.stat().st_uid!=os.getuid(): continue
+            if int(p.name)==os.getpid() or p.stat().st_uid!=os.getuid(): continue
             if OWN_BENCHMARK_GROUP is not None:
                 fields=(p/"stat").read_text().rsplit(")",1)[1].split()
                 if int(fields[2])==OWN_BENCHMARK_GROUP:continue
             comm=text(p/"comm")
-            args=(p/"cmdline").read_bytes()
-            if comm in {"steam","steamwebhelper","fossilize_repla","fossilize_replay","deadlock","deadlock.exe"}:
-                return True
-            env=(p/"environ").read_bytes().split(b"\0")
-            if any(v.startswith(b"SteamAppId=") and v!=b"SteamAppId=0" for v in env) or b"/steamapps/common/" in args.split(b"\0",1)[0]:
-                return True
-        except OSError: continue
+            args=(p/"cmdline").read_bytes().split(b"\0")
+            try:env=(p/"environ").read_bytes().split(b"\0")
+            except PermissionError:env=[]
+            if process_busy(comm,args,env,allow_idle_steam):return True
+        except (OSError,ValueError,IndexError): continue
     return False
+
+def training_busy():
+    return steam_busy(allow_idle_steam=True)
+
+class TrainingDeferred(RuntimeError):
+    """A transient interruption; retain request, no partial profile."""
+    pass
 
 @dataclass(frozen=True)
 class Request:
@@ -288,14 +324,17 @@ def eligible_sources(req):
         paths.append(real)
     return paths,size
 
-def snapshot_inputs(req,dest):
+def snapshot_inputs(req,dest,guard=lambda:None):
     paths,size=eligible_sources(req)
     if shutil.disk_usage(dest).free<size+2*1024**3:raise RuntimeError("Insufficient scratch space")
     copies=[]
     for i,p in enumerate(paths):
         before=p.stat()
         target=dest/f"{i}.foz"
-        shutil.copyfile(p,target)
+        with p.open("rb") as src,target.open("xb") as out:
+            while chunk:=src.read(4*MIB):
+                if (reason:=guard()):raise TrainingDeferred(reason)
+                out.write(chunk)
         after=p.stat()
         if (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):
             raise RuntimeError("Source changed during copy")
@@ -313,14 +352,16 @@ def parse_metrics(log):
     return out
 
 def stop_own_process(p):
-    if p.poll() is not None:return
+    # Only this Popen's private session/process group is ever signalled.
     try:os.killpg(p.pid,signal.SIGTERM)
-    except ProcessLookupError:return
-    try:p.wait(timeout=4)
-    except subprocess.TimeoutExpired:
-        try:os.killpg(p.pid,signal.SIGKILL)
-        except ProcessLookupError:pass
-        p.wait()
+    except ProcessLookupError:
+        p.wait();return
+    try:p.wait(timeout=.5)
+    except subprocess.TimeoutExpired:pass
+    # The leader may exit while a replay worker still remains.
+    try:os.killpg(p.pid,signal.SIGKILL)
+    except ProcessLookupError:pass
+    p.wait()
 
 def benchmark_one(binary,inputs,work,w,t,baseline,icd,guard,limit=90):
     global OWN_BENCHMARK_GROUP
@@ -349,11 +390,13 @@ def benchmark_one(binary,inputs,work,w,t,baseline,icd,guard,limit=90):
         finally:
             stop_own_process(p)
             OWN_BENCHMARK_GROUP=None
+    reason=reason or guard()
     return {"workers":w,"timeout":t,"baseline":baseline,"seconds":round(time.monotonic()-start,3),"exit":p.returncode,
             "stopped":reason,**parse_metrics(text(work/"replay.log"))}
 
-def train_one(root,binary,hw,busy=steam_busy):
+def train_one(root,binary,hw,busy=training_busy):
     if (reason:=safety(busy)):return {"deferred":reason}
+    if (temp:=cpu_temperature()) is not None and temp>80:return {"deferred":"waiting for CPU cooldown"}
     if not (root/"enabled").is_file() or not (root/"auto-train").is_file():return {"deferred":"automatic training disabled"}
     if file_hash(owned_file(binary))!=SUPPORTED:return {"deferred":"unvalidated compiler"}
     # First preview: single AMD RADV GPU, known native ICD.
@@ -375,13 +418,18 @@ def train_one(root,binary,hw,busy=steam_busy):
         try:
             with tempfile.TemporaryDirectory(prefix="isolated-",dir=root) as d:
                 work=Path(d); inp=work/"inputs";inp.mkdir()
-                copied=snapshot_inputs(req,inp)
+                copied=snapshot_inputs(req,inp,lambda:safety(busy))
                 profiles=[(req.workers,req.timeout),*contenders]
                 for repeat in range(2):
                     for w,t in (profiles if repeat==0 else list(reversed(profiles))):
+                        wait_for_headroom(busy)
                         r=benchmark_one(binary,copied,work/f"run-{len(results)}",w,t,(w,t)==profiles[0],icd,lambda:safety(busy))
                         results.append(r)
+                        if r.get("stopped") and r["stopped"]!="time limit":raise TrainingDeferred(r["stopped"])
                         if r.get("stopped") or r.get("exit")!=0 or "total" not in r:raise RuntimeError("benchmark incomplete")
+        except TrainingDeferred as e:
+            # A game or production replay took priority. No partial report; next timer may retry.
+            return {"deferred":str(e),"appid":req.appid}
         except (RuntimeError,OSError) as e:
             # No automatic retry storm. A user may explicitly remove the failure report.
             report={"appid":req.appid,"compiler":SUPPORTED,"fingerprint":hw["fingerprint"],"baseline":[req.workers,req.timeout],"results":results,"error":str(e)}
@@ -458,6 +506,7 @@ class Installer:
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("command",choices=["status","monitor","install","disable","restore","train-queued"])
+    p.add_argument("--require-steam-closed",action="store_true",help="Use the stricter training guard")
     p.add_argument("--appid");p.add_argument("--auto-train",action="store_true")
     p.add_argument("--confirm-preview",action="store_true",help="Explicit opt-in to unvalidated development installation")
     a=p.parse_args()
@@ -468,7 +517,7 @@ def main():
     home=Path.home();steam=home/".local/share/Steam"
     if a.command=="status":
         hw=detect_hardware()
-        print(json.dumps({"version":VERSION,"hardware":hw,"proposed_settings_for_8_10":candidate_settings(hw,8,10),"steam_busy":steam_busy(),"mode":"development preview; no changes"},indent=2));return
+        print(json.dumps({"version":VERSION,"hardware":hw,"proposed_settings_for_8_10":candidate_settings(hw,8,10),"steam_busy":steam_busy(),"training_busy":training_busy(),"mode":"development preview; no changes"},indent=2));return
     if os.geteuid()==0:raise RuntimeError("Never run as root")
     i=Installer(home,steam)
     with (i.root/"control.lock").open("a") as lock:
@@ -481,7 +530,7 @@ def main():
             for flag in ("enabled","auto-train"):(i.root/flag).unlink(missing_ok=True)
             print("Disabled; Steam must remain closed until configuration complete")
         elif a.command=="restore":print(i.restore())
-        elif a.command=="train-queued":print(json.dumps(train_one(i.root,i.orig,detect_hardware()),indent=2))
+        elif a.command=="train-queued":print(json.dumps(train_one(i.root,i.orig,detect_hardware(),busy=steam_busy if a.require_steam_closed else training_busy),indent=2))
 
 if __name__=="__main__":
     if Path(sys.argv[0]).name=="fossilize_replay":replay()

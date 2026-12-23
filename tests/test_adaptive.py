@@ -72,6 +72,42 @@ class Adaptive(unittest.TestCase):
         new={"1":{"start":"2","ticks":110,"parent":"0","state":"R"}}
         result=a.classify(old,new,1,100)[0];self.assertEqual(result["cpu_pct"],100)
         self.assertIn("not proven",result["classification"])
+    def test_idle_steam_does_not_block_training(self):
+        for comm in ("steam","steamwebhelper"):
+            self.assertTrue(a.process_busy(comm,[b"/home/user/steam"],[],False))
+            self.assertFalse(a.process_busy(comm,[b"/home/user/steam"],[],True))
+    def test_active_replay_game_or_launch_blocks_training(self):
+        for name,args,env in [
+            ("fossilize_repla",[b"b"],[]),("python3",[b"/bin/python",b"/home/user/steamapps/common/Game"],[]),
+            ("game",[b"/bin/game"],[b"SteamGameId=123"]),("wine64",[b"wine64"],[]),
+            ("steam",[b"steam",b"-applaunch",b"123"],[]),("game",[b"game"],[b"STEAM_COMPAT_APP_ID=123"])]:
+            self.assertTrue(a.process_busy(name,args,env,True))
+        self.assertFalse(a.process_busy("steam",[b"steam"],[b"SteamAppId=0"],True))
+    def test_snapshot_cancellation(self):
+        d=self.home/"copy";d.mkdir()
+        with self.assertRaises(a.TrainingDeferred):
+            a.snapshot_inputs(self.req,d,lambda:"production busy")
+        self.assertEqual(self.db.read_bytes(),b"fake")
+    def test_benchmark_yields_to_steam(self):
+        fake=self.home/"fake";fake.write_text("#!/bin/sh\nsleep 10\n");fake.chmod(0o755)
+        calls=iter([None,"production busy"])
+        result=a.benchmark_one(fake,[self.db],self.home/"work",6,10,True,self.home/"icd",lambda:next(calls,"production busy"),limit=5)
+        self.assertEqual(result["stopped"],"production busy")
+        self.assertLess(result["seconds"],2)
+        self.assertIsNone(a.OWN_BENCHMARK_GROUP)
+    def test_cooldown_is_bounded_and_yields(self):
+        from unittest.mock import patch
+        with patch.object(a,"safety",return_value=None),patch.object(a,"cpu_temperature",return_value=85):
+            with self.assertRaisesRegex(a.TrainingDeferred,"cooldown"):
+                a.wait_for_headroom(lambda:False,limit=0)
+        with patch.object(a,"safety",return_value="production busy"):
+            with self.assertRaisesRegex(a.TrainingDeferred,"production busy"):
+                a.wait_for_headroom(lambda:False)
+    def test_training_guard_default_allows_idle(self):
+        from unittest.mock import patch
+        with patch.object(a,"steam_busy",return_value=False) as busy:
+            self.assertFalse(a.training_busy())
+            busy.assert_called_once_with(allow_idle_steam=True)
     def test_installer_lifecycle_and_update_guard(self):
         steam=self.home/"steam";(steam/"ubuntu12_64").mkdir(parents=True)
         binary=steam/"ubuntu12_64/fossilize_replay";stock=b"\x7fELFfake";binary.write_bytes(stock);binary.chmod(0o755)

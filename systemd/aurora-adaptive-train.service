@@ -7,6 +7,6 @@ Type=oneshot
 ExecStart=/usr/bin/python3 %h/.local/share/aurora-adaptive-engine/engine.py train-queued
 Nice=10
 IOSchedulingClass=idle
-TimeoutStartSec=12min
+TimeoutStartSec=15min
 KillMode=control-group
 NoNewPrivileges=yes
