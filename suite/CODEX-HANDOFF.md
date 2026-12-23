@@ -154,3 +154,16 @@ Commander control and plugin loader services were active. Persistent Glass
 activation and updated Orbit activation remain unverified; do not replace or
 restart the existing customized plugin automatically. No reboot or new tuning
 was performed. No user-specific diagnostics are included.
+
+## Customized installation migration review
+
+Real Gaming Mode verification found the existing Commander indicator green,
+with the dropdown opening within the 1044x587 viewport, accurately displaying
+Connected and a Disconnect action. The dropdown was closed without invoking
+that action. Existing custom Glass CSS and Orbit components differ substantially
+from the public distributable; a direct replacement would discard device-specific
+functionality. Added a read-only manager migration review of existing Glass and
+Orbit, reporting changed, extra, missing, and unsafe file counts without reading
+extra file contents, adopting ownership, or uploading data. 86 automated tests
+passed in development. The installed device disconnected before additional live
+checks; no migration or persistent activation was performed.

@@ -126,6 +126,24 @@ def main():
                             "\nNo compatibility or performance claim; Steam is unchanged.")
     tk.Button(content, text="Run isolated compiler check", command=run_compiler_probe,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
+    def review_migration():
+        from migration_review import review
+        names = [n for n in ("Orbit", "Glass") if choices[n].get()]
+        if not names:
+            messagebox.showinfo("Migration review", "Select Orbit or Glass first.")
+            return
+        try:
+            lines = []
+            for name in names:
+                report = review(name)
+                lines.append(name + ": " + report["state"].replace("_", " "))
+                lines.append("  Changed: {changed} · Extra: {extra} · Missing: {missing} · Unsafe: {unsafe}".format(**report))
+            messagebox.showinfo("Preserve existing customizations", "\n".join(lines) +
+                                "\n\nReview only. Existing files are not adopted, activated, or replaced.")
+        except (OSError, ValueError, RuntimeError) as error:
+            messagebox.showerror("Migration review stopped", str(error))
+    tk.Button(content, text="Review existing customizations", command=review_migration,
+              bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
     def run_live():
         names = selection_plan([n for n,v in choices.items() if v.get()])
         if not names:
