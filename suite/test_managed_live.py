@@ -30,6 +30,12 @@ class LiveTests(unittest.TestCase):
         p=self.home/TARGETS["Glass"]/"README.md";p.write_text("edited")
         with self.assertRaises(ValueError):self.live.action("remove",["Glass"],confirmed=True)
         self.assertEqual(p.read_text(),"edited")
+    def test_accelerator_remove_refuses_active_managed_setting(self):
+        self.live.action("install",["Accelerator"],confirmed=True)
+        with patch("worker_control.WorkerControl.receipt",return_value={"version":1}), patch("worker_control.WorkerControl.status",return_value={"state":"enabled"}):
+            with self.assertRaises(ValueError):
+                self.live.action("remove",["Accelerator"],confirmed=True)
+        self.assertTrue((self.home/TARGETS["Accelerator"]/"worker_control.py").is_file())
     def test_uncertain_publication_blocks_retry(self):
         with patch.object(self.live,"_publish",side_effect=OSError("fault")):
             with self.assertRaises(OSError):self.live.action("install",["Glass"],confirmed=True)

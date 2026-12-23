@@ -6,7 +6,7 @@ Three independent components, designed to work together but optional individuall
 | --- | --- | --- |
 | Aurora Orbit | Circular recent-game home, centered avatar, native library entry, downloads preview, read-only shader status | Native Steam Gaming Mode, Decky Loader with its existing local Steam UI endpoint |
 | Aurora Glass | Pink/purple glass surfaces and focus glow, native layout and original artwork | Decky CSS Loader; Orbit is optional |
-| Aurora Accelerator | Experimental per-game shader replay tuning and isolated learning | Supported native Linux Steam build, single AMD RADV GPU; see Accelerator development documentation |
+| Aurora Accelerator | Optional Steam background shader worker-count setting; isolated interface check | Validated native Linux Steam build; see WORKER-ONLY.md |
 
 **Experimental preview.** Steam's private navigation and CSS selectors can change. Syntax and packaging checks do not prove live UI compatibility. Use a disposable or separately backed-up installation first. No Steam binaries, shader caches, game art, account credentials, private remote-control configuration, startup videos or third-party plugins are included. The UI components never install or enable Accelerator. All original cover and hero assets remain Steam's own.
 
@@ -16,7 +16,7 @@ Download only the corresponding ZIP from the `packages` directory or the full su
 
 - **Glass only:** copy the extracted `Aurora Glass` folder into your CSS Loader themes directory (typically `~/homebrew/themes/`). Enable it through CSS Loader. Disable it there to restore the original styling.
 - **Orbit only:** use the Decky Loader developer/local-plugin installation workflow supported by your version, or ask your system administrator to place the extracted `AuroraOrbit` folder in the configured plugin directory (typically `~/homebrew/plugins/`). Reload Decky using its documented mechanism. Orbit has its own layout styling and bundled download components. Its panel provides Enable Orbit and Restore native layout. Remove the plugin through Decky or restore a verified backup if the client UI changes. No debug ports are enabled by this project; the existing loopback Steam UI endpoint must already be available.
-- **Accelerator only:** extract its folder; read `ADAPTIVE-DEVELOPMENT.md` before attempting any installation. Run `python3 adaptive_engine.py status` for read-only detection. Installation/restore require Steam fully closed, explicit opt-in and an exact supported compiler binary; existing wrappers are refused. This preview is not recommended on essential installs.
+- **Accelerator only:** extract its folder, read `WORKER-ONLY.md`, and run `python3 worker_control.py status`. Fully exit Steam before explicitly enabling or disabling the background worker setting. Existing custom settings and unknown compiler builds are protected. Nothing replaces a Steam executable.
 - **Suite:** extract once, then follow any combination of the component instructions. Nothing runs automatically when extracted.
 
 Do not overwrite an existing component without first backing it up. No system-level files need to be modified by Orbit or Glass. This preview is not an official Decky/CSS Loader store listing.
@@ -73,15 +73,16 @@ validate performance, change Steam settings, or upload any data.
 ### Explicit live file placement (development preview)
 
 The manager can now place selected packages in real user directories after an
-explicit confirmation. The Accelerator payload contains safe tools only; the
+explicit confirmation. The Accelerator payload contains the standalone worker-only controller and safe tools; the
 managed Glass theme has a separate name; Orbit refuses an existing unmanaged
 target or a non-writable plugin directory. Updates/removals preserve backups
 outside loader-scanned folders and refuse edited or uncertain ownership.
-Activation is a separate supported-loader action; no Steam binary or tuning
-setting is changed. Existing custom installations are not automatically migrated.
+Activation is a separate supported-loader action; installing package files never changes a Steam binary or tuning setting. The optional worker action is separate and requires confirmation and a fully exited Steam client. Existing custom installations are not automatically migrated.
 
 Developer-only local worker comparison:
 `python3 suite/worker_benchmark.py /path/to/steamapps/shadercache/APPID/fozpipelinesv6/steam_pipeline_cache.foz --confirm`.
 This copies input data locally, compares repeated runs at equal deadlines, and
 rejects inconsistent or invalid work. It requires the known stock native AMD
 RADV compiler and an idle system. It neither uploads data nor tunes live Steam.
+
+The distributable ZIPs and portable manager exclude legacy executable wrappers, adaptive training services, and private remote-control integrations. Historical experimental sources in the repository are developer-only, not instructions for this preview.

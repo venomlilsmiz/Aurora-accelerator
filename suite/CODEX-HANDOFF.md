@@ -197,3 +197,20 @@ unequal denominators and clean crashes, so it was rejected. All sources and
 stock compiler remained unchanged. Existing worker-only mode remains active;
 no new performance setting or reboot was applied. Only aggregate results are
 recorded; device-specific code, credentials and data remain local.
+
+## Public worker-only packaging and privacy gate
+
+The user explicitly excludes Desktop Commander/status dropdown and any private
+remote-control integration from public Aurora releases. Existing device-local
+controls remain untouched. The public Accelerator 2.1 preview now ships a
+config-only worker controller, isolated probe, and safe tools; the prior
+wrapper-containing Accelerator and suite ZIPs were removed from the development
+branch distribution directory. Legacy historical research sources are not
+bundled. The manager offers explicit status/enable/disable controls separately
+from package placement. Existing worker directives are not adopted; native
+Steam must be fully closed before any write and unknown compilers remain stock.
+The local private receipt records exact prior config bytes and refuses external
+edits. No compiler executable is written. Public archive checks reject private
+control names/device paths and wrapper or training files. 95 tests passed in
+the development environment; actual live clean-device worker activation remains
+unverified. Do not merge to main or publish a stable release before validation.

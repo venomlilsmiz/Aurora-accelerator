@@ -19,7 +19,6 @@ import ctypes
 TARGETS = {"Accelerator": ".local/share/aurora-suite/Accelerator",
            "Orbit": "homebrew/plugins/AuroraOrbit",
            "Glass": "homebrew/themes/Aurora Glass Managed"}
-SAFE_ACCEL_FILES = ("compiler_probe.py", "safety.py", "diagnostics.py", "capabilities.py", "LICENSE")
 STATE = "live-registry.json"
 PENDING = "live-pending.json"
 
@@ -50,12 +49,6 @@ def rename_between(source, target):
         os.close(dfd); os.close(sfd)
 
 def payload(name, directory=ROOT / "packages"):
-    if name == "Accelerator":
-        # Do not distribute or execute legacy compiler wrappers through this path.
-        files = {n:(ROOT/n).read_bytes() for n in SAFE_ACCEL_FILES}
-        files["README.md"] = b"Aurora Accelerator safe tools. Run compiler_probe.py --experimental for an isolated interface check. No worker setting or Steam executable is changed.\n"
-        digest = hash_bytes(json_bytes({k:hash_bytes(v) for k,v in files.items()}))
-        return digest, files
     version, files = read_package(name, directory)
     if name == "Glass":
         theme = json.loads(files["theme.json"])
@@ -127,6 +120,11 @@ class LiveInstaller:
                     elif os.path.lexists(target):raise FileExistsError("Unmanaged target exists: "+name)
                     if action=="update" and not old:raise ValueError("Component is not managed: "+name)
                     if action=="remove":
+                        if name=="Accelerator":
+                            from worker_control import WorkerControl
+                            control=WorkerControl(self.home)
+                            if control.receipt() is not None and control.status()["state"]!="disabled":
+                                raise ValueError("Disable the managed worker setting before removing Accelerator tools")
                         if old:prepared.append((name,target,old,None,None))
                         continue
                     version,files=payload(name,directory)

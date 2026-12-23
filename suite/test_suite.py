@@ -20,14 +20,25 @@ class SuiteTests(unittest.TestCase):
             if p.suffix==".py":ast.parse(s)
             if p.suffix==".css":self.assertEqual(s.count("{"),s.count("}"))
     def test_package_contents(self):
-        for name,directory in [("Aurora-Orbit-1.1.0-alpha.1.zip","AuroraOrbit/"),("Aurora-Glass-1.1.0-alpha.1.zip","Aurora Glass/"),("Aurora-Accelerator-2.0.0-alpha.2.zip","Aurora Accelerator/")]:
+        for name,directory in [("Aurora-Orbit-1.1.0-alpha.1.zip","AuroraOrbit/"),("Aurora-Glass-1.1.0-alpha.1.zip","Aurora Glass/"),("Aurora-Accelerator-2.1.0-alpha.1.zip","Aurora Accelerator/")]:
             with zipfile.ZipFile(ROOT/"packages"/name) as z:
                 self.assertIsNone(z.testzip())
                 self.assertTrue(all(x.startswith(directory) for x in z.namelist()))
                 self.assertTrue(all(".." not in Path(x).parts for x in z.namelist()))
-        with zipfile.ZipFile(ROOT/"packages/Aurora-Suite-1.0.0-alpha.1.zip") as z:
+        with zipfile.ZipFile(ROOT/"packages/Aurora-Suite-1.0.0-alpha.2.zip") as z:
             self.assertIsNone(z.testzip())
             self.assertTrue(all(any(x.startswith(d) for x in z.namelist()) for d in ["AuroraOrbit/","Aurora Glass/","Aurora Accelerator/"]))
+    def test_public_archives_exclude_private_controls_and_wrappers(self):
+        forbidden=("fossilize-wrapper","adaptive_engine.py","accelerator.py","aurora-adaptive-train","commander","state.json","control.lock")
+        for archive in (ROOT/"packages").glob("*.zip"):
+            with zipfile.ZipFile(archive) as z:
+                for name in z.namelist():
+                    self.assertFalse(any(x in name.lower() for x in forbidden), name)
+                    if name.endswith((".py",".js",".css",".json",".md",".sh")):
+                        body=z.read(name).decode()
+                        self.assertNotRegex(body,r"(?i)/home/ian|/var/home/ian|shaderToken|aurora-commander|desktop-commander|__auroraCommander")
+                if "Accelerator" in archive.name or "Suite" in archive.name:
+                    self.assertIn("Aurora Accelerator/worker_control.py",z.namelist())
     def test_archive_hashes(self):
         for line in (ROOT/"packages/SHA256SUMS.txt").read_text().splitlines():
             digest,name=line.split("  ")

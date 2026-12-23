@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 BG, INK, MUTED, PINK, VIOLET = "#230920", "#ffeffb", "#d7a8cc", "#fa6ac1", "#ee9bfc"
 SURFACE = "#4e1c45"
 COMPONENTS = (
-    ("Accelerator", "Shader compilation and performance", ROOT / "packages" / "Aurora-Accelerator-2.0.0-alpha.2.zip"),
+    ("Accelerator", "Shader compilation and performance", ROOT / "packages" / "Aurora-Accelerator-2.1.0-alpha.1.zip"),
     ("Orbit", "Enhanced Steam interface", ROOT / "orbit" / "plugin.json"),
     ("Glass", "Aurora visual styling", ROOT / "glass" / "theme.json"),
 )
@@ -144,6 +144,26 @@ def main():
             messagebox.showerror("Migration review stopped", str(error))
     tk.Button(content, text="Review existing customizations", command=review_migration,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
+    def worker_action(action):
+        from worker_control import WorkerControl
+        try:
+            control = WorkerControl()
+            if action == "status":
+                report = control.status()
+            else:
+                if not messagebox.askyesno("Worker-only " + action,
+                        "Fully exit Steam and shader jobs first. This changes only the background worker setting; existing configurations are protected. Continue?"):
+                    return
+                report = control.action(action, confirmed=True)
+            messagebox.showinfo("Accelerator worker-only", json.dumps(report, indent=2))
+        except (OSError, ValueError, RuntimeError) as error:
+            messagebox.showerror("Worker action stopped", str(error))
+    label(content, "Accelerator · optional 8-worker setting", 12, VIOLET).pack(fill="x", padx=24, pady=(12,4))
+    worker_buttons = tk.Frame(content,bg=BG)
+    worker_buttons.pack(fill="x",padx=24)
+    for action in ("status","enable","disable"):
+        tk.Button(worker_buttons,text=action.title(),command=lambda a=action:worker_action(a),
+                  bg=SURFACE,fg=INK,activebackground=VIOLET,padx=8,pady=5).pack(side="left",expand=True,fill="x",padx=2)
     def run_live():
         names = selection_plan([n for n,v in choices.items() if v.get()])
         if not names:
