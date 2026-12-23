@@ -216,27 +216,31 @@ class ManagerApp:
         pending = list(payload.get("loader_components",[])) if success else []
         self.loader_packages = payload.get("loader_packages") if success else None
         title=({"install":"Installation files ready","update":"Update complete","remove":"Removal complete"}[self.pending_action] if success else "Operation stopped")
-        self.label(self.page,title,22,INK,True).pack(anchor="w",pady=(5,5))
+        self.label(self.page,title,20,INK,True).pack(anchor="w",pady=(4,5))
         footer=tk.Frame(self.page,bg=BG);footer.pack(side="bottom",fill="x")
-        Control(footer,"Done",self.show_selection,primary=True).pack(fill="x")
+        offer=success and self.pending_action in ("install","update") and "Accelerator" in self.selected
+        if offer:
+            self.label(footer,"Optional: enable Accelerator",12,INK,True).pack(anchor="w",pady=(4,2))
+            self.finish_status=self.label(footer,"Fully exit Steam first. No executable changes.",10,MUTED,wraplength=420)
+            self.finish_status.pack(anchor="w",pady=(0,5))
+            buttons=tk.Frame(footer,bg=BG);buttons.pack(fill="x")
+            self.finish_enable_button=Control(buttons,"Enable 8 workers",self.enable_from_completion,width=180)
+            self.finish_enable_button.pack(side="left",padx=(0,8),fill="x",expand=True)
+            Control(buttons,"Done",self.show_selection,width=110,primary=True).pack(side="right",fill="x",expand=True)
+        else:
+            Control(footer,"Done",self.show_selection,primary=True).pack(fill="x")
         if not success:
             self.label(self.page,str(payload),11,MUTED,wraplength=420).pack(anchor="w",pady=8)
             self.label(self.page,"No automatic retry. Review existing files and backups.",11,MUTED,wraplength=420).pack(anchor="w")
             return
         for name in self.selected:
-            state="package prepared · activation pending" if name in pending else "files removed" if self.pending_action=="remove" else "files ready"
-            self.label(self.page,"✓  "+name+"  ·  "+state,12,GREEN if name not in pending else VIOLET,True,wraplength=420).pack(anchor="w",pady=2)
+            state="Decky activation required" if name=="Orbit" and name in pending else "CSS Loader activation required" if name=="Glass" and name in pending else "files removed" if self.pending_action=="remove" else "files ready"
+            self.label(self.page,"✓  "+name+"  ·  "+state,11,GREEN if name not in pending else VIOLET,True,wraplength=420).pack(anchor="w",pady=2)
         if pending:
-            self.label(self.page,"Next: activate in Gaming Mode",13,INK,True).pack(anchor="w",pady=(9,3))
+            self.label(self.page,"Next: activate in Gaming Mode",13,INK,True).pack(anchor="w",pady=(7,3))
             self.label(self.page,"Install Decky Loader first. Glass also needs CSS Loader." if "Glass" in pending else "Install Decky Loader first, then activate Orbit.",10,MUTED,wraplength=420).pack(anchor="w")
             Control(self.page,"Open activation guide  →",lambda:self.activation_guide(pending),height=38).pack(fill="x",pady=(5,0))
-        if self.pending_action in ("install","update") and "Accelerator" in self.selected:
-            self.label(self.page,"Optional: enable Accelerator",13,INK,True).pack(anchor="w",pady=(9,3))
-            self.finish_status=self.label(self.page,"Steam must be fully closed. No executable changes.",10,MUTED,wraplength=420)
-            self.finish_status.pack(anchor="w")
-            self.finish_enable_button=Control(self.page,"Enable 8-worker optimization",self.enable_from_completion,height=39)
-            self.finish_enable_button.pack(fill="x",pady=(5,0))
-        elif not pending:
+        elif not offer:
             self.label(self.page,"Backups retained. No automatic activation or tuning.",11,MUTED,wraplength=420).pack(anchor="w",pady=6)
     def enable_from_completion(self):
         report=self.worker_action("enable")
