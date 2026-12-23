@@ -46,8 +46,15 @@ def main():
     def show_plan():
         names = selection_plan([n for n,v in choices.items() if v.get()])
         from tkinter import messagebox
-        messagebox.showinfo("Installation plan", "\n".join(names) +
-                            "\n\nPreview only. No files or Steam settings will be changed.")
+        from preflight import preflight
+        report = preflight(names)
+        lines = []
+        for name, item in report.items():
+            lines.append(name + ": " + item["status"].replace("_", " "))
+            for check, passed in item["checks"].items():
+                lines.append("  " + check.replace("_", " ") + ": " + ("found" if passed else "review"))
+        messagebox.showinfo("Installation plan", "\n".join(lines) +
+                            "\n\nDetection is preliminary, not a compatibility guarantee. No changes made.")
     preview = tk.Button(root, text="Preview installation plan", command=show_plan,
                         bg=PINK, fg=BG, activebackground=VIOLET, padx=12, pady=8)
     preview.pack(fill="x", padx=24)
