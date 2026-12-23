@@ -69,3 +69,19 @@ press **Run isolated compiler check** in the manager, or run
 Linux, executes a copy with `--help` inside an isolated sandbox, and reports
 only whether the relevant options were detected. A passing check does not
 validate performance, change Steam settings, or upload any data.
+
+### Explicit live file placement (development preview)
+
+The manager can now place selected packages in real user directories after an
+explicit confirmation. The Accelerator payload contains safe tools only; the
+managed Glass theme has a separate name; Orbit refuses an existing unmanaged
+target or a non-writable plugin directory. Updates/removals preserve backups
+outside loader-scanned folders and refuse edited or uncertain ownership.
+Activation is a separate supported-loader action; no Steam binary or tuning
+setting is changed. Existing custom installations are not automatically migrated.
+
+Developer-only local worker comparison:
+`python3 suite/worker_benchmark.py /path/to/steamapps/shadercache/APPID/fozpipelinesv6/steam_pipeline_cache.foz --confirm`.
+This copies input data locally, compares repeated runs at equal deadlines, and
+rejects inconsistent or invalid work. It requires the known stock native AMD
+RADV compiler and an idle system. It neither uploads data nor tunes live Steam.

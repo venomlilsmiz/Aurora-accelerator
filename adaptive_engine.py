@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -298,7 +299,7 @@ def evidence_winner(results):
     for r in results:
         try:
             k=(int(r["workers"]),int(r["timeout"]))
-            if r["exit"]!=0 or r["stopped"] or r["total"]<=0 or r["seconds"]<=0:return None
+            if r["exit"]!=0 or r["stopped"] or r["total"]<=0 or not math.isfinite(r["seconds"]) or r["seconds"]<=0:return None
             if min(r["compiled"],r["skipped"],r["cached"],r["clean_crashes"],r["dirty_crashes"])<0:return None
             by.setdefault(k,[]).append(r)
         except (TypeError,KeyError,ValueError):return None
@@ -306,14 +307,14 @@ def evidence_winner(results):
     if len(stock)!=1 or len(by[stock[0]])<2:return None
     baseline=by[stock[0]]
     # Strict equal denominators and complete coverage avoid the original benchmark's limitation.
-    if any(r["dirty_crashes"] or r["cached"] for r in baseline):return None
+    if any(r["dirty_crashes"] or r["cached"] or r["compiled"]<=0 or r["compiled"]+r["skipped"]>r["total"] for r in baseline):return None
     if len({r["total"] for r in baseline})!=1:return None
     baseline_complete=all(r["compiled"]+r["skipped"]>=r["total"] and not r["clean_crashes"] for r in baseline)
     base=sum(r["seconds"] for r in baseline)/len(baseline)
     winners=[]
     for k,rs in by.items():
         if k==stock[0] or len(rs)<2 or any(r["baseline"] for r in rs):continue
-        if any(r["total"]!=baseline[0]["total"] or r["clean_crashes"] or r["dirty_crashes"] or r["cached"] or r["compiled"]+r["skipped"]<r["total"] for r in rs):continue
+        if any(r["total"]!=baseline[0]["total"] or r["clean_crashes"] or r["dirty_crashes"] or r["cached"] or r["compiled"]<=0 or r["compiled"]+r["skipped"]!=r["total"] for r in rs):continue
         # Require every tuned run to beat the fastest baseline by at least 10%.
         if baseline_complete:
             accepted=(max(r["seconds"] for r in rs)<=min(r["seconds"] for r in baseline)*0.90

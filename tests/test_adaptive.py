@@ -45,6 +45,14 @@ class Adaptive(unittest.TestCase):
         r=self.results();self.assertIsNotNone(a.evidence_winner(r))
         self.assertIsNone(a.evidence_winner(r[:3]))
         r[1]["total"]=101;self.assertIsNone(a.evidence_winner(r))
+    def test_no_work_or_nonfinite_measurement_rejected(self):
+        r=self.results()
+        for item in r:item["compiled"]=0;item["skipped"]=item["total"]
+        self.assertIsNone(a.evidence_winner(r))
+        r=self.results();r[0]["seconds"]=float("nan")
+        self.assertIsNone(a.evidence_winner(r))
+        r=self.results();r[1]["compiled"]=101
+        self.assertIsNone(a.evidence_winner(r))
     def test_slow_or_crashed_candidate_rejected(self):
         self.assertIsNone(a.evidence_winner(self.results(tuned_time=9.9)))
         r=self.results();r[1]["clean_crashes"]=1

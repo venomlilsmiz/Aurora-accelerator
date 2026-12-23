@@ -113,3 +113,27 @@ or persistent experimental activation was performed.
 ## Compiler-probe Bazzite verification
 
 All 78 tests passed on Bazzite after fetching the new branch. The packaged launcher built and extracted successfully; a virtual-display GUI check exercised both the safe-mode gate and the explicit experimental button. The packaged sandbox probe detected the two options and correctly reported performance unverified. The installed stock compiler remained unchanged and the existing worker setting remained active. No live activation or diagnostics upload occurred.
+
+## Live file placement and worker benchmark milestone
+
+The explicit live-file action now independently places Accelerator safe tools,
+a distinct managed Glass theme, and Orbit only when its actual target is absent
+and user-writable. It refuses existing unmanaged installations, stages outside
+loader-scanned directories, uses atomic no-replace publication, retains backups
+outside loader folders, and blocks retry after an interrupted publication.
+Accelerator's live payload excludes the legacy wrapper and does not alter Steam
+configuration. Activation remains separate through the supported loader;
+modified/activated targets with extra files need manual review. Added a scrollable
+manager layout for smaller screens and portable launcher packaging.
+
+Two local shader comparisons were performed on Bazzite using copied pipeline
+inputs and the original compiler, with the existing idle, temperature, battery,
+memory and timeout guards. One sample compiled no pipelines. The other compiled
+nonzero graphics work with zero crashes, but six versus eight workers had unequal
+reported denominators and almost identical timings; no winner was accepted.
+Source and compiler integrity were verified after both comparisons. Added a
+manual developer benchmark CLI and regression coverage rejecting no-work,
+non-finite timing and over-counted evidence. No new tuning is automatically
+enabled and no raw shader data is uploaded. 40 suite and 44 engine tests passed
+in the development environment. Live loader activation remains a separate test
+on a clean/unmanaged device rather than overwriting a customized plugin.

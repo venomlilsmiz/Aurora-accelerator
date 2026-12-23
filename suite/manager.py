@@ -20,12 +20,24 @@ def main():
     root = tk.Tk()
     root.title("Aurora Suite Manager — Development preview")
     root.configure(bg=BG)
-    root.geometry("640x800")
-    root.minsize(480, 680)
+    root.geometry(f"640x{min(820,max(500,root.winfo_screenheight()-60))}")
+    root.minsize(420, 480)
+    canvas = tk.Canvas(root, bg=BG, highlightthickness=0)
+    scrollbar = tk.Scrollbar(root, orient="vertical", command=canvas.yview)
+    canvas.configure(yscrollcommand=scrollbar.set)
+    scrollbar.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+    content = tk.Frame(canvas, bg=BG)
+    window_id = canvas.create_window((0,0), window=content, anchor="nw")
+    content.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+    canvas.bind("<Configure>", lambda e: canvas.itemconfigure(window_id,width=e.width))
+    root.bind("<MouseWheel>",lambda e: canvas.yview_scroll(-1 if e.delta>0 else 1,"units"))
+    root.bind("<Button-4>",lambda _e: canvas.yview_scroll(-1,"units"))
+    root.bind("<Button-5>",lambda _e: canvas.yview_scroll(1,"units"))
     def label(parent, text, size=12, color=INK, bg=BG):
         return tk.Label(parent, text=text, font=("Sans", size), fg=color, bg=bg, anchor="w")
-    label(root, "A U R O R A", 24, PINK).pack(fill="x", padx=24, pady=(20,0))
-    label(root, "Suite Manager · Development preview", 12, MUTED).pack(fill="x", padx=24, pady=(0,12))
+    label(content, "A U R O R A", 24, PINK).pack(fill="x", padx=24, pady=(20,0))
+    label(content, "Suite Manager · Development preview", 12, MUTED).pack(fill="x", padx=24, pady=(0,12))
     choices = {}
     status = tk.StringVar()
     from target_install import TargetRehearsal
@@ -41,7 +53,7 @@ def main():
         status.set("Selected: " + (", ".join(names) if names else "None"))
         preview.configure(state="normal" if names else "disabled")
     for name, desc, source in COMPONENTS:
-        row = tk.Frame(root, bg=SURFACE, padx=12, pady=8)
+        row = tk.Frame(content, bg=SURFACE, padx=12, pady=8)
         row.pack(fill="x", padx=24, pady=4)
         var = tk.BooleanVar(value=True)
         choices[name] = var
@@ -50,7 +62,7 @@ def main():
                        selectcolor=BG, font=("Sans", 14, "bold")).pack(anchor="w")
         label(row, desc + (" · Source available" if source.is_file() else " · Source missing"),
               10, MUTED, SURFACE).pack(fill="x", padx=24)
-    tk.Label(root, textvariable=status, bg=BG, fg=VIOLET, wraplength=380).pack(pady=10)
+    tk.Label(content, textvariable=status, bg=BG, fg=VIOLET, wraplength=380).pack(pady=10)
     def show_plan():
         names = selection_plan([n for n,v in choices.items() if v.get()])
         from tkinter import messagebox
@@ -66,11 +78,11 @@ def main():
                 lines.append("  Safe mode: Steam defaults retained")
         messagebox.showinfo("Installation plan", "\n".join(lines) +
                             "\n\nDetection is preliminary, not a compatibility guarantee. No changes made.")
-    preview = tk.Button(root, text="Preview installation plan", command=show_plan,
+    preview = tk.Button(content, text="Preview installation plan", command=show_plan,
                         bg=PINK, fg=BG, activebackground=VIOLET, padx=12, pady=8)
     preview.pack(fill="x", padx=24)
-    label(root, "Isolated package rehearsal · never modifies Steam", 12, VIOLET).pack(fill="x", padx=24, pady=(14,4))
-    actions = tk.Frame(root, bg=BG)
+    label(content, "Isolated package rehearsal · never modifies Steam", 12, VIOLET).pack(fill="x", padx=24, pady=(14,4))
+    actions = tk.Frame(content, bg=BG)
     actions.pack(fill="x", padx=24)
     for action in ("install", "update", "remove"):
         tk.Radiobutton(actions, text=action.title(), variable=operation, value=action,
@@ -89,11 +101,11 @@ def main():
             result.set("Installed in test layout: " + (", ".join(report["components"]) or "None"))
         except (OSError, ValueError, RuntimeError) as error:
             messagebox.showerror("Rehearsal stopped", str(error))
-    tk.Button(root, text="Run isolated rehearsal", command=run_rehearsal,
+    tk.Button(content, text="Run isolated rehearsal", command=run_rehearsal,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=8).pack(fill="x", padx=24)
-    tk.Label(root, textvariable=result, bg=BG, fg=MUTED, wraplength=430).pack(padx=24,pady=8)
+    tk.Label(content, textvariable=result, bg=BG, fg=MUTED, wraplength=430).pack(padx=24,pady=8)
     experimental = tk.BooleanVar(value=False)
-    tk.Checkbutton(root, text="Experimental mode planning (no live changes)", variable=experimental,
+    tk.Checkbutton(content, text="Experimental mode planning (no live changes)", variable=experimental,
                    bg=BG, fg=INK, selectcolor=SURFACE, activebackground=BG,
                    activeforeground=PINK).pack(anchor="w", padx=24)
     def show_diagnostics():
@@ -101,7 +113,7 @@ def main():
         mode = plan(report, experimental=experimental.get())
         messagebox.showinfo("Local diagnostics preview",
                             "No data will be uploaded.\nMode: " + mode["mode"] + "\n\n" + preview_text(report))
-    tk.Button(root, text="Preview local diagnostics", command=show_diagnostics,
+    tk.Button(content, text="Preview local diagnostics", command=show_diagnostics,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
     def run_compiler_probe():
         if not experimental.get():
@@ -112,9 +124,23 @@ def main():
         result = probe(experimental=True)
         messagebox.showinfo("Compiler interface check", json.dumps(result, indent=2) +
                             "\nNo compatibility or performance claim; Steam is unchanged.")
-    tk.Button(root, text="Run isolated compiler check", command=run_compiler_probe,
+    tk.Button(content, text="Run isolated compiler check", command=run_compiler_probe,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
-    label(root, "Live installation remains disabled pending hardware validation.", 10, MUTED).pack(padx=24,pady=4)
+    def run_live():
+        names = selection_plan([n for n,v in choices.items() if v.get()])
+        if not names:
+            messagebox.showwarning("Select components", "Select at least one component."); return
+        if not messagebox.askyesno("Confirm live file placement", "Place selected components in real user folders? Existing unmanaged components are refused. No plugin or Steam optimization is automatically activated."):
+            return
+        from managed_live import LiveInstaller
+        try:
+            info = LiveInstaller().action(operation.get(), names, confirmed=True)
+            result.set("Managed live files: " + (", ".join(info["components"]) or "None"))
+        except (OSError, ValueError, RuntimeError) as error:
+            messagebox.showerror("Live action stopped", str(error))
+    tk.Button(content, text="Apply to real folders (explicit confirmation)", command=run_live,
+              bg=PINK, fg=BG, activebackground=VIOLET, padx=12,pady=6).pack(fill="x", padx=24)
+    label(content, "Live files only; use the supported loader to activate.", 10, MUTED).pack(padx=24,pady=4)
     refresh()
     root.mainloop()
 

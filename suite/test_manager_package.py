@@ -21,7 +21,7 @@ class ManagerPackageTests(unittest.TestCase):
                 archive.extractall(root)
             manager = root / "Aurora Manager"
             result = subprocess.run(["python3", "-B", "-c",
-              "import manager, target_install, tempfile; "
+              "import manager, target_install, managed_live, tempfile; "
               "from preflight import preflight; "
               "assert all(r['checks']['package_verified'] for r in preflight(['Accelerator','Orbit','Glass']).values()); "
               "with_temp=tempfile.TemporaryDirectory(); "
