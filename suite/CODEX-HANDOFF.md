@@ -167,3 +167,33 @@ Orbit, reporting changed, extra, missing, and unsafe file counts without reading
 extra file contents, adopting ownership, or uploading data. 86 automated tests
 passed in development. The installed device disconnected before additional live
 checks; no migration or persistent activation was performed.
+
+## Follow-up live verification and migration
+
+The device reconnected. All 86 automated tests passed on Bazzite, and the
+new manager migration-review preview was built, dependency-checked, and
+installed side-by-side. Its application-menu shortcut was updated with the
+prior shortcut retained as a backup. The original customized Glass theme was
+kept active and its original home CSS was preserved byte-for-byte as a prefix;
+only the packaged static focus-visible glow rule was appended after a verified
+backup. The loader applied the new rule in the real Gaming Mode document;
+Orbit and the live Commander status remained active. The standalone managed
+Glass theme was not enabled because it lacks the local custom additions.
+
+The real Commander dropdown opened and closed, and the green connected state
+was verified. An offscreen clone of the actual control confirmed green, pulsing
+yellow, and red computed colors without disconnecting the remote session.
+Actual connecting/disconnected transitions and controller-input tests remain
+unverified. The Orbit migration candidate preserves the customized frontend
+and existing local integration, adds backend URL checks and serialized cleanup,
+and passed syntax and mock lock/failure tests. It remains staged outside the
+loader directories; the privileged installed plugin was not replaced or reloaded.
+
+Four additional copied-input shader samples were attempted: two yielded no
+compiled work; one four-run comparison had equal denominators (711 compiled,
+289 skipped each) with mean 1.776 s at six workers versus 1.676 s at eight,
+insufficient for the predeclared repeatability threshold. Another sample had
+unequal denominators and clean crashes, so it was rejected. All sources and
+stock compiler remained unchanged. Existing worker-only mode remains active;
+no new performance setting or reboot was applied. Only aggregate results are
+recorded; device-specific code, credentials and data remain local.
