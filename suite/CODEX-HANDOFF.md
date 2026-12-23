@@ -92,3 +92,20 @@ The portable preview was built and extracted on a real Bazzite system. All 73 au
 ## Side-by-side Glass live validation
 
 A distinct, disabled Glass validation theme was installed into the real CSS Loader theme directory using atomic no-replace publication and package verification. The original customized Glass and Orbit directories and stock Steam compiler were unchanged. In the live Steam UI engine, the validation styles parsed and attached temporarily in Big Picture, Quick Access and Main Menu; each test restored the original adopted styles before returning. Persistent CSS Loader activation/discovery was not verified: the loader uses an embedded Python environment and the system interpreter lacked its aiohttp dependency. The validation theme remains disabled. Do not replace the existing customized Orbit plugin; a separate activation/rollback plan is needed. Aggregate outcomes only; no private paths or diagnostic payloads.
+
+## Isolated compiler capability check
+
+The stock compiler on Bazzite successfully ran a copied binary's `--help`
+in a bubblewrap sandbox with no mounted Steam home, shader caches, network,
+or GPU devices. Both worker-count and timeout options were detected. This is
+an interface check only, not proof of GPU/compiler compatibility, speedup, or
+permission to modify a Steam executable.
+
+Added `suite/compiler_probe.py` and a separate, explicit experimental-mode
+button in the portable manager. The probe defaults off, copies only a regular
+ELF executable, runs with bounded output/time and no unsandboxed fallback,
+returns allowlisted capability booleans, and never tunes live Steam. The
+portable package includes the probe. Five new tests cover opt-in, sandbox
+failure, unsupported formats, symlinks and privacy. All 35 suite and 43 engine
+tests passed in the development environment (78 total). No compiler replacement
+or persistent experimental activation was performed.

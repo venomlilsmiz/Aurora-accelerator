@@ -62,3 +62,10 @@ installer. It creates a private fake home with the native target directory layou
 validates component receipts, refuses existing unmanaged files, and keeps backup
 folders after updates or removals. Interrupted operations require manual review.
 The local diagnostics preview does not send data anywhere.
+
+For an optional compiler-interface check, enable experimental planning and
+press **Run isolated compiler check** in the manager, or run
+`python3 suite/compiler_probe.py --experimental`. It requires bubblewrap on
+Linux, executes a copy with `--help` inside an isolated sandbox, and reports
+only whether the relevant options were detected. A passing check does not
+validate performance, change Steam settings, or upload any data.

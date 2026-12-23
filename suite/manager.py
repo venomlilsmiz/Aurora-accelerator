@@ -20,7 +20,7 @@ def main():
     root = tk.Tk()
     root.title("Aurora Suite Manager — Development preview")
     root.configure(bg=BG)
-    root.geometry("640x760")
+    root.geometry("640x800")
     root.minsize(480, 680)
     def label(parent, text, size=12, color=INK, bg=BG):
         return tk.Label(parent, text=text, font=("Sans", size), fg=color, bg=bg, anchor="w")
@@ -102,6 +102,17 @@ def main():
         messagebox.showinfo("Local diagnostics preview",
                             "No data will be uploaded.\nMode: " + mode["mode"] + "\n\n" + preview_text(report))
     tk.Button(root, text="Preview local diagnostics", command=show_diagnostics,
+              bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
+    def run_compiler_probe():
+        if not experimental.get():
+            messagebox.showinfo("Safe mode", "Enable experimental planning first to run a sandboxed interface check.")
+            return
+        from compiler_probe import probe
+        # Explicit button press is required; no background probing on launch.
+        result = probe(experimental=True)
+        messagebox.showinfo("Compiler interface check", json.dumps(result, indent=2) +
+                            "\nNo compatibility or performance claim; Steam is unchanged.")
+    tk.Button(root, text="Run isolated compiler check", command=run_compiler_probe,
               bg=SURFACE, fg=INK, activebackground=VIOLET, padx=12, pady=6).pack(fill="x", padx=24)
     label(root, "Live installation remains disabled pending hardware validation.", 10, MUTED).pack(padx=24,pady=4)
     refresh()
