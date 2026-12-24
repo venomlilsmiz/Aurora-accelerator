@@ -1,4 +1,4 @@
-f088c15ed41f41371d3b431e2c3cd2bf84a6f447e06aad76cf537ed8ede0e29a  Aurora-Orbit-1.1.0-alpha.2.zip
-4c7e55a1cbc86f8b158d83eab35ba597df2b4b57f284a40795f4680efddb3065  Aurora-Glass-1.1.0-alpha.2.zip
-7a5b79137568bdadc98771e237a3a091dbeac33f8f7035f81f120a45389b16b6  Aurora-Accelerator-2.1.0-alpha.1.zip
-730526dfa4e477dc7d2afe294d744b18d966c1b70f20bee7934123dec2232103  Aurora-Suite-1.0.0-alpha.3.zip
+dc1b8e5f64590c9edfac07220238f0e13afb75042436be5875b675bb8ca9d2f5  Aurora-Orbit-1.1.0-alpha.3.zip
+a6057f811c524b2d9d53ee5d774421747f07b4ba4cbe1c3348684b85d9fe5293  Aurora-Glass-1.1.0-alpha.3.zip
+5f5dbb582403299ebcf1264306f1008c8059f48379e38294f7fcd4a844d67627  Aurora-Accelerator-2.1.0-alpha.1.zip
+3d9f75a486a6a823a3bb46b41b2a74342fdc0b3a8b325fa6be674410da9601ca  Aurora-Suite-1.0.0-alpha.4.zip

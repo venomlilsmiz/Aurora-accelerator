@@ -19,8 +19,8 @@ import package
 ROOT = Path(__file__).resolve().parent
 PACKAGES = {
     "Accelerator": ("Aurora-Accelerator-2.1.0-alpha.1.zip", "Aurora Accelerator", package.ACCEL),
-    "Orbit": ("Aurora-Orbit-1.1.0-alpha.2.zip", "AuroraOrbit", package.ORBIT),
-    "Glass": ("Aurora-Glass-1.1.0-alpha.2.zip", "Aurora Glass", package.GLASS),
+    "Orbit": ("Aurora-Orbit-1.1.0-alpha.3.zip", "AuroraOrbit", package.ORBIT),
+    "Glass": ("Aurora-Glass-1.1.0-alpha.3.zip", "Aurora Glass", package.GLASS),
 }
 REGISTRY = "registry.json"
 MARKER = ".aurora-isolated-workspace"

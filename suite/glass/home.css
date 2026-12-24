@@ -158,3 +158,8 @@
  backdrop-filter:none !important;
  pointer-events:none !important;
 }
+
+/* Aurora Orbit: hide the native Recent Games divider exposed by the wheel. */
+.BasicUI [data-aurora-true-orbit] .ReactVirtualized__Grid__innerScrollContainer > [role="listitem"] > .raCwrRi6010-:empty {
+ background:none !important;
+}

@@ -10,7 +10,7 @@ try:
 except ImportError:
     import decky_plugin as decky_api
 
-VERSION = 5
+VERSION = 6
 ENDPOINT = "http://127.0.0.1:8080/json/list"
 
 class Plugin:
