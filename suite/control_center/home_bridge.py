@@ -5,7 +5,7 @@ import asyncio
 import json
 
 ENDPOINT = "http://127.0.0.1:8080/json/list"
-VERSION = 4
+VERSION = 5
 
 def allowed_ws(url):
     try:
@@ -59,7 +59,7 @@ class HomeBridge:
                         await self.evaluate(self.script)
                         delay = 2
                     else:
-                        if center.get("expanded"):
+                        if center.get("expanded") and not center.get("userBridge"):
                             data = await asyncio.to_thread(self.snapshot)
                             # Only four values cross to the local Steam page.
                             data = {k:data.get(k) for k in ("battery_percent","memory_percent","cpu_temp","gpu_temp")}

@@ -103,10 +103,25 @@ class ControlCenterTests(unittest.TestCase):
 
     def test_module_grid_and_local_preferences(self):
         js=(Path(__file__).parent/"control_center/home-center.js").read_text()
-        for token in ('function changeField(', 'function back()', 'navRows.at(-1).push(b)', 'localStorage.setItem', 'data-motion-off', 'suppressUntil', 'fan controls are not connected'):
+        for token in ('function changeField(', 'function back()', 'navRows.at(-1).push(b)', 'localStorage.setItem', 'data-motion-off', 'suppressUntil', 'fan speed is read-only'):
             self.assertIn(token, js)
         self.assertNotIn('Modules · preview', js)
         self.assertNotIn('previousFocus.focus(', js)
+
+    def test_user_controls_allowlisted_and_led_validation(self):
+        from control_center import user_controls as u
+        self.assertNotIn("shell",u.COMMANDS)
+        self.assertIn("accel_on",u.COMMANDS)
+        led=self.sys/"class/leds/ally:rgb:joystick_rings"
+        led.mkdir(parents=True)
+        for key,value in {"multi_index":"rgb rgb rgb rgb","multi_max_intensity":"16777215 "*4,"max_brightness":"255","brightness":"128","multi_intensity":"0 0 0 0"}.items():
+            (led/key).write_text(value)
+        self.assertTrue(u.led_details(self.sys)["available"])
+        self.assertEqual(u.led_action("led_color_rose",self.sys)["rgb"],[0xff3399]*4)
+        self.assertEqual(u.led_action("led_level_25",self.sys)["brightness"],64)
+        with self.assertRaises(ValueError): u.led_action("led_level_999",self.sys)
+        (led/"multi_index").write_text("red green blue")
+        self.assertFalse(u.led_details(self.sys)["available"])
 
     def test_home_package_contains_companion(self):
         out=self.root/"preview.zip"

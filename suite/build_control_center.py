@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import zipfile
 ROOT = Path(__file__).resolve().parent / "control_center"
-MEMBERS = ("LICENSE", "README.md", "main.py", "plugin.json", "package.json", "dist/index.js", "home-center.js", "home_bridge.py")
+MEMBERS = ("LICENSE", "README.md", "main.py", "plugin.json", "package.json", "dist/index.js", "home-center.js", "home_bridge.py", "user_controls.py", "user-bridge.mjs", "install-user-bridge.sh")
 
 def build(output):
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:

@@ -114,3 +114,42 @@ Verified on the Xbox Ally with synthetic Steam navigation events: A to open
 Modules, Right to Glass, A to open, Down to Blur, Right and Left to change and
 restore it, B twice, Up to close, repeated Up consumed, and Down to reopen.
 Physical controller and perceived flicker still require user confirmation.
+
+## Alpha 6 — interactive user service
+
+Appearance combines Orbit, Glass, visual accessibility, the shortcut hint, and
+Dynamic Island Steam toast previews. The user service polls only the existing
+loopback Steam debugging endpoint; it does not start a debug server, expose a
+network listener, store notifications, or send them externally. Toast previews
+are ephemeral (5.5 seconds), opt-out in Appearance, and limited to visible text
+from the notification toast window. A synthetic toast test is not proof that
+every real Steam notification type works.
+
+On a supported Linux gaming-user account with Node providing WebSocket, unpack
+this ZIP and run `bash AuroraControlCenter/install-user-bridge.sh` as that user,
+never root. The optional user service starts with the user's session. It
+uses only fixed user-level actions. To remove it, run
+`systemctl --user disable --now aurora-home-control.service` and remove the
+user-installed service file and dedicated directory after confirming paths.
+The Decky plugin remains a read-only fallback; no root hardware writes.
+
+Accelerator recognizes the existing worker-only legacy user backend and uses
+its explicit enable/disable commands, refuses active shader jobs, and reports
+config/runtime acknowledgement separately. The newer offline worker-only
+installer stays read-only while Steam runs. Eight workers are not universally
+faster, and arbitrary worker counts or per-game overrides are not offered.
+Lighting is shown only on a validated Ally four-packed-RGB ring sysfs interface,
+with preset colors and brightness and driver readback. Other LED devices need
+an adapter. No fan curve, charge-limit, TDP or boot writes are included.
+Doctor reports prior local shader benchmark results when present; it does not
+run a new benchmark. Boot shows readable BLS entries and firmware status; GRUB
+configuration requires administrator permission and validation on the specific
+device. AI Advisor is explicitly a local rule-based sensor recommendation tool,
+not a model-based assistant; no prompts or telemetry are uploaded.
+Health checks resolve to sensor status, partial availability, or a timeout.
+
+Tested on a ROG Xbox Ally: four live sensors, enabled eight-worker status,
+same-value 50% LED brightness confirmed by driver, boot entries and advisor
+rendered, and a synthetic Steam toast delivered to the island. Real Steam
+notifications, physical colors, and changes to the Accelerator worker count
+remain to be verified by the user.
