@@ -1,28 +1,35 @@
 (() => {
 "use strict";
-const VERSION=7, ROOT="[data-aurora-true-orbit]", SLOT=".ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]";
+const VERSION=8, ROOT="[data-aurora-true-orbit]", SLOT=".ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]";
 window.__auroraHomeCenter?.destroy?.();
 const style=document.createElement("style");
 style.id="aurora-home-center-style";
 style.textContent=`
 #aurora-home-center-hint {position:absolute;bottom:43px;left:50%;transform:translateX(-50%);z-index:9;padding:5px 13px;border:0;border-radius:18px;background:#171622ad;color:#f4ebff;font-size:12px;font-weight:600;cursor:pointer;}
 [data-aurora-center-expanded] #aurora-home-center-hint {opacity:0;pointer-events:none;}
-.BasicUI [data-aurora-center-expanded] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-center-expanded] #aurora-orbit-title {opacity:0!important;transition:none!important;}
-.BasicUI [data-aurora-center-expanded][data-aurora-center-handoff] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]{opacity:var(--aurora-visibility,1)!important;transition:none!important;}
-.BasicUI [data-aurora-center-expanded][data-aurora-center-handoff] #aurora-orbit-title{opacity:1!important;transition:none!important;}
-/* Steam's separate native focus marker is not inside the hidden card slot. */
+/* The same native cards animate into and out of the expanded ring. */
+.BasicUI [data-aurora-center-expanded] #aurora-orbit-title {opacity:0!important;transition:opacity 220ms ease!important;}
+.BasicUI [data-aurora-center-expanded][data-aurora-center-returning] #aurora-orbit-title{opacity:1!important;transition:opacity 350ms 150ms ease!important;}
 .BasicUI [data-aurora-center-expanded]:not([data-aurora-center-handoff]) ._-5HDHEcJvzI- > .bXqaBMkoZYQ-{opacity:0!important;outline:none!important;box-shadow:none!important;}
+.BasicUI [data-aurora-center-expanded] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-expanded-card]{transition:transform 520ms cubic-bezier(.22,.8,.22,1),opacity 420ms ease!important;}
+.BasicUI [data-aurora-center-expanded] [data-aurora-expanded-card] .E6FHi-jyiIw-,.BasicUI [data-aurora-center-expanded] [data-aurora-expanded-card] .vBiGF8lDUsk-{transition:transform 520ms cubic-bezier(.22,.8,.22,1),box-shadow 180ms ease!important;}
+.BasicUI [data-aurora-center-expanded]:not([data-aurora-center-returning]) .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-expanded-card]{transform:translate3d(var(--center-x),var(--center-y),0)!important;opacity:1!important;z-index:12!important;}
+.BasicUI [data-aurora-center-expanded]:not([data-aurora-center-returning]) [data-aurora-expanded-card] .E6FHi-jyiIw-,.BasicUI [data-aurora-center-expanded]:not([data-aurora-center-returning]) [data-aurora-expanded-card] .vBiGF8lDUsk-{transform:rotate(var(--center-angle)) scale(var(--center-scale))!important;}
+.BasicUI [data-aurora-center-expanded] .vBiGF8lDUsk-.gpfocus{box-shadow:inset 0 0 0 1px #ffe6fa88,0 8px 18px #1c123b44!important;}
+.BasicUI [data-aurora-true-orbit] .vBiGF8lDUsk-{background:linear-gradient(145deg,rgba(89,52,132,.76),rgba(43,24,75,.78))!important;border:1px solid #ffe4fa85!important;backdrop-filter:blur(12px) saturate(125%)!important;box-shadow:inset 0 1px #fff5,0 6px 18px #160c2b55!important;gap:8px!important;}
+.BasicUI [data-aurora-true-orbit] .vBiGF8lDUsk-::before{content:""!important;display:block!important;width:38px!important;height:38px!important;background:linear-gradient(#f8d6fa,#e1bafa) 0 0/16px 16px,linear-gradient(#f8d6fa,#e1bafa) 100% 0/16px 16px,linear-gradient(#f8d6fa,#e1bafa) 0 100%/16px 16px,linear-gradient(#f8d6fa,#e1bafa) 100% 100%/16px 16px!important;background-repeat:no-repeat!important;border-radius:5px!important;opacity:.92!important;}
+.BasicUI [data-aurora-true-orbit] .vBiGF8lDUsk-::after{content:"Library"!important;color:white!important;font-size:17px!important;font-weight:720!important;text-shadow:0 1px 4px #211334!important;}
+.BasicUI [data-aurora-true-orbit] [data-aurora-slot] ._8yMpZzQWXLQ-{background:transparent!important;border-radius:14px!important;box-shadow:0 5px 15px #160c2b55,inset 0 0 0 1px #fff5!important;}
+.BasicUI [data-aurora-true-orbit][data-aurora-cover-glass] [data-aurora-slot] ._8yMpZzQWXLQ- img{opacity:.91!important;}
+.BasicUI [data-aurora-true-orbit]:not([data-aurora-center-expanded]) .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]{transition:transform 340ms cubic-bezier(.22,.8,.22,1),opacity 220ms ease!important;}
+.BasicUI [data-aurora-true-orbit]:not([data-aurora-center-expanded]) .E6FHi-jyiIw-,.BasicUI [data-aurora-true-orbit]:not([data-aurora-center-expanded]) .vBiGF8lDUsk-{transition:transform 340ms cubic-bezier(.22,.8,.22,1),box-shadow 180ms ease!important;}
 
-
+.BasicUI [data-aurora-true-orbit][data-aurora-motion-off] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit][data-aurora-motion-off] .E6FHi-jyiIw-,.BasicUI [data-aurora-true-orbit][data-aurora-motion-off] .vBiGF8lDUsk-{transition:none!important;}
 #aurora-home-center {position:absolute;inset:48px 0 36px;z-index:30;overflow:hidden;color:#ffeffb;background:transparent!important;}
 #aurora-home-center[data-motion-off] .center{animation:none!important;}
-#aurora-home-center .ring {position:absolute;inset:0;pointer-events:none;}
-#aurora-home-center .orbit-cover {position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--cover-w);height:var(--cover-h);border-radius:9px;overflow:hidden;box-shadow:0 8px 20px #0805108c,0 0 0 1px #ffffff27;background:#282238;transform:translate(-50%,-50%) rotate(var(--rot));will-change:transform,opacity;}
-#aurora-home-center .orbit-cover img{display:block;width:100%;height:100%;object-fit:cover;}
-#aurora-home-center .orbit-cover.library{font-size:12px;font-weight:700;}
 #aurora-home-center .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(36vw,378px);max-height:70%;box-sizing:border-box;padding:14px 15px 12px;border-radius:25px;background:var(--center-glass,linear-gradient(145deg,rgba(255,231,248,.30),rgba(120,63,157,.18) 40%,rgba(36,18,60,.30)));border:1px solid rgba(255,242,250,.56);box-shadow:0 16px 38px rgba(20,5,35,.30),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,181,235,.20);backdrop-filter:blur(var(--center-blur,26px)) saturate(145%);display:grid;gap:10px;animation:aurora-center-in 420ms cubic-bezier(.18,.8,.2,1) both;}
 @keyframes aurora-center-in{from{opacity:0;transform:translate(-50%,calc(-50% + 18px)) scale(.93)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-#aurora-home-center.closing .center {animation:aurora-center-out 260ms ease both;}
+#aurora-home-center.closing .center {animation:aurora-center-out 360ms ease both;}
 @keyframes aurora-center-out{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,calc(-50% + 18px)) scale(.93)}}
 #aurora-home-center .center h2{margin:0;font-size:24px;font-weight:730;line-height:1.1;color:#fff;letter-spacing:-.035em;text-shadow:0 2px 10px #1b082c66;}
 #aurora-home-center .center-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -74,7 +81,7 @@ style.textContent=`
 #aurora-home-center button[data-selected],#aurora-home-center button:focus-visible{background:linear-gradient(145deg,#ffd4ef,#d5b6ff);color:#261334;text-shadow:none;border-color:#fff;}
 #aurora-home-center button[data-selected] strong,#aurora-home-center button:focus-visible strong{color:#261334;}
 @media(max-height:500px){#aurora-home-center .center{padding:8px;gap:4px;}#aurora-home-center .center h2{font-size:17px;}#aurora-home-center .metric{padding:4px 6px;}}
-@media(prefers-reduced-motion:reduce){#aurora-home-center .center,#aurora-home-center.closing .center{animation:none!important;}#aurora-home-center button{transition:none;}}
+@media(prefers-reduced-motion:reduce){.BasicUI [data-aurora-true-orbit]:not([data-aurora-center-expanded]) .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit][data-aurora-center-expanded] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit] .E6FHi-jyiIw-,.BasicUI [data-aurora-true-orbit] .vBiGF8lDUsk-{transition:none!important;}#aurora-home-center .center,#aurora-home-center.closing .center{animation:none!important;}#aurora-home-center button{transition:none;}}
 
 `;
 document.head.append(style);
@@ -84,7 +91,7 @@ const ease="cubic-bezier(.18,.8,.2,1)";
 const modules=["Accelerator","Appearance","Pulse","Frost","Battery","Lighting","Doctor","Boot","AI Advisor"];
 const definitions={
  "Accelerator":{note:"Steam background shader workers. Uses the installed Accelerator backend."},
- "Appearance":{note:"Customize Orbit, Glass and the Dynamic Island.",fields:[["Cover size","covers",["Compact","Normal","Large"]],["Animation","motion",["Smooth","Off"]],["Tint","tint",["Aurora","Rose","Violet","Clear"]],["Blur","blur",["Soft","Medium","Strong"]],["Metric text","text",["Normal","Large"]],["Home hint","hint",["Show","Hide"]],["Steam notification island","notifications",["Show","Hide"]],["Gaming Sleep","gamingSleep",["On","Off"]]]},
+ "Appearance":{note:"Customize Orbit, Glass and the Dynamic Island.",fields:[["Cover size","covers",["Compact","Normal","Large"]],["Game artwork","coverGlass",["Glass","Solid"]],["Animation","motion",["Smooth","Off"]],["Tint","tint",["Aurora","Rose","Violet","Clear"]],["Blur","blur",["Soft","Medium","Strong"]],["Metric text","text",["Normal","Large"]],["Home hint","hint",["Show","Hide"]],["Steam notification island","notifications",["Show","Hide"]],["Gaming Sleep","gamingSleep",["On","Off"]]]},
  "Pulse":{note:"Choose live sensors.",fields:[["Memory","ram",["Show","Hide"]],["Temperature","temps",["Show","Hide"]],["Live updates","live",["On","Paused"]]]},
  "Frost":{note:"Temperature monitoring; fan speed is read-only.",fields:[["Highlight above","heat",["75°C","80°C","85°C","90°C"]]]},
  "Battery":{note:"Battery monitoring; charge limit is read-only.",fields:[["Low battery highlight","battery",["10%","15%","20%","25%"]]]},
@@ -93,7 +100,7 @@ const definitions={
  "Boot":{note:"Inspect installed boot entries. GRUB editing requires administrator access."},
  "AI Advisor":{note:"Local rule-based recommendations, not a connected AI model."}
 };
-const defaults={covers:"Normal",motion:"Smooth",tint:"Aurora",blur:"Medium",ram:"Show",temps:"Show",live:"On",heat:"80°C",battery:"20%",text:"Normal",hint:"Show",notifications:"Show",gamingSleep:"On"};
+const defaults={covers:"Normal",coverGlass:"Glass",motion:"Smooth",tint:"Aurora",blur:"Medium",ram:"Show",temps:"Show",live:"On",heat:"80°C",battery:"20%",text:"Normal",hint:"Show",notifications:"Show",gamingSleep:"On"};
 let lastData=0,refreshStarted=0,health="Waiting for service",pending=null,resultMessage="",actionTimer=0,refreshTimer=0,toastTimer=0;
 function requestRefresh(){refreshRequested=true;refreshStarted=Date.now();health="Checking…";clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(refreshRequested){refreshRequested=false;health="Service did not respond";if(expanded)render();}},7000);if(expanded)render();}
 function action(name){if(pending)return;pending={id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),action:name};resultMessage="Applying…";clearTimeout(actionTimer);actionTimer=setTimeout(()=>{if(pending){pending=null;resultMessage="No confirmation — check status before retrying";if(expanded)render();}},25000);render();}
@@ -103,10 +110,11 @@ function showToast(message){if(sleeping||prefs.notifications!=="Show"||!visibleR
 let saved={};try{saved=JSON.parse(localStorage.getItem("aurora.home.preferences.v1")||"{}")||{}}catch(_){}
 const prefs={...defaults};
 for(const page of Object.values(definitions))for(const [,key,values] of page.fields||[])if(values.includes(saved[key]))prefs[key]=saved[key];
+const ringSlots=new Set();
 let moduleIndex=0,detail=null,navRows=[],lastInput=0,suppressUntil=0,doctorMessage="";
 function persist(){try{localStorage.setItem("aurora.home.preferences.v1",JSON.stringify(prefs))}catch(_){}applyPrefs();}
 function applyPrefs(){
- if(prefs.notifications==="Hide")document.querySelector("#aurora-island-toast")?.remove();if(hint)hint.style.display=sleeping||prefs.hint==="Hide"?"none":"";
+ if(root){root.toggleAttribute("data-aurora-cover-glass",prefs.coverGlass==="Glass");root.toggleAttribute("data-aurora-motion-off",!motion());}if(prefs.notifications==="Hide")document.querySelector("#aurora-island-toast")?.remove();if(hint)hint.style.display=sleeping||prefs.hint==="Hide"?"none":"";
  if(!overlay)return;
  const tints={Aurora:"linear-gradient(145deg,rgba(82,43,103,.88),rgba(43,23,66,.90))",Rose:"linear-gradient(145deg,rgba(110,47,81,.88),rgba(62,24,55,.90))",Violet:"linear-gradient(145deg,rgba(73,53,128,.88),rgba(37,26,77,.90))",Clear:"linear-gradient(145deg,rgba(55,49,66,.82),rgba(35,30,47,.88))"};
  overlay.toggleAttribute("data-motion-off",prefs.motion==="Off");overlay.style.setProperty("--center-glass",tints[prefs.tint]);overlay.style.setProperty("--center-blur",({Soft:8,Medium:16,Strong:24}[prefs.blur])+"px");
@@ -165,36 +173,29 @@ function onCancel(e){if((expanded||closing)&&focusInside(e)){consume(e);if(!clos
 function onKey(e){if(e.ctrlKey||e.altKey||e.metaKey)return;let dir={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];if(dir){handleDirection(dir,e);return;}if((expanded||closing)&&focusInside(e)&&e.key==="Escape"){consume(e);if(!closing)back();}else if((expanded||closing)&&focusInside(e)&&["Enter"," "].includes(e.key))onOK(e);}
 function onWheel(e){if(sleeping||!focusInside(e)||Math.abs(e.deltaY)<Math.abs(e.deltaX)||Math.abs(e.deltaY)<8)return;if(expanded||closing||e.deltaY>0||Date.now()<suppressUntil){consume(e);if(closing||Date.now()-lastTransition<430||Date.now()<suppressUntil)return;if(!expanded&&e.deltaY>0)open();else if(expanded&&e.deltaY<0)back();}}
 function sourceCard(slot){return slot.querySelector("._8yMpZzQWXLQ-")||slot.querySelector(".vBiGF8lDUsk-")||slot;}
-function frameTransform(card,source){
- const r=source.getBoundingClientRect(),v=card.getBoundingClientRect();
- const dx=r.left+r.width/2-(v.left+v.width/2),dy=r.top+r.height/2-(v.top+v.height/2);
- const slot=card._auroraSlot,rotation=Number.parseFloat(slot?.style.getPropertyValue("--aurora-angle"))||0;const size=Number.parseFloat(slot?.style.getPropertyValue("--aurora-size"))||1;
- const scale=Math.max(.3,Math.min(3,((source.offsetWidth||r.width)*size)/card.offsetWidth));
- return "translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) rotate("+rotation+"deg) scale("+scale+")";
-}
-function ring(animateEntry=false){
- const r=overlay?.querySelector(".ring");if(!r||!root)return;
- const slots=[...root.querySelectorAll(SLOT)],w=overlay.clientWidth,h=overlay.clientHeight;if(!w||!h)return;
+function cleanSlot(slot){slot.removeAttribute("data-aurora-expanded-card");for(const key of ["--center-x","--center-y","--center-angle","--center-scale"])slot.style.removeProperty(key);}
+function ring(){
+ if(!overlay||!root)return false;
+ const slots=[...root.querySelectorAll(SLOT)],bounds=overlay.getBoundingClientRect(),w=overlay.clientWidth,h=overlay.clientHeight;
+ if(!w||!h||!slots.length)return false;
  const coverW=Math.round(Math.min(74,w*.073,h*.132)*({Compact:.84,Normal:1,Large:1.12}[prefs.covers])),coverH=Math.round(coverW*1.5);
- const rx=Math.min(w*.37,w/2-coverW*.75),ry=Math.max(40,h/2-coverH*.64);
- r.style.setProperty("--cover-w",coverW+"px");r.style.setProperty("--cover-h",coverH+"px");
- r.replaceChildren();
+ const rx=Math.min(w*.37,w/2-coverW*.75),ry=Math.max(40,h/2-coverH*.64), sx=bounds.width/w,sy=bounds.height/h;
+ for(const old of ringSlots)if(!slots.includes(old)){cleanSlot(old);ringSlots.delete(old);}
  slots.forEach((slot,i)=>{
-  const a=-Math.PI/2+2*Math.PI*i/Math.max(1,slots.length),card=el("div","orbit-cover");
-  card.style.left=(w/2+Math.cos(a)*rx)+"px";card.style.top=(h/2+Math.sin(a)*ry)+"px";
-  const rot=Math.round(Math.cos(a)*-8)+"deg";card.style.setProperty("--rot",rot);
-  const source=sourceCard(slot);card._auroraSource=source;card._auroraSlot=slot;
-  card._auroraStartOpacity=Number.parseFloat(slot.style.getPropertyValue("--aurora-visibility")||"1");
-  const img=[...slot.querySelectorAll("img")].find(n=>n.complete&&n.naturalHeight>=n.naturalWidth&&n.currentSrc&&n.naturalWidth>0);
-  const name=slot.querySelector(".mD402PM9LNI-")?.textContent?.trim()||"Game";
-  if(img){const clone=el("img");clone.src=img.currentSrc;clone.alt=name;card.append(clone);}
-  else if(slot.querySelector(".vBiGF8lDUsk-")){card.classList.add("library");card.textContent="Library";}
-  else card.textContent=name;
-  r.append(card);
+  const card=sourceCard(slot),visual=slot.querySelector(".E6FHi-jyiIw-")||card;
+  const r=visual.getBoundingClientRect(),sr=slot.getBoundingClientRect(),localScale=sr.width/(slot.offsetWidth||1);
+  if(!r.width||!card.offsetWidth||!localScale)return;
+  const a=-Math.PI/2+2*Math.PI*i/Math.max(1,slots.length);
+  const x=bounds.left+(w/2+Math.cos(a)*rx)*sx,y=bounds.top+(h/2+Math.sin(a)*ry)*sy;
+  const matrix=new DOMMatrixReadOnly(getComputedStyle(slot).transform==="none"?undefined:getComputedStyle(slot).transform);
+  slot.style.setProperty("--center-x",(matrix.m41+(x-r.left-r.width/2)/localScale).toFixed(3)+"px");
+  slot.style.setProperty("--center-y",(matrix.m42+(y-r.top-r.height/2)/localScale).toFixed(3)+"px");
+  slot.style.setProperty("--center-angle",Math.round(Math.cos(a)*-8)+"deg");
+  slot.style.setProperty("--center-scale",(coverW*sx/(card.offsetWidth*localScale)).toFixed(4));
+  slot.setAttribute("data-aurora-expanded-card","");ringSlots.add(slot);
  });
- if(animateEntry&&motion()){for(const card of r.children){const end="translate(-50%,-50%) rotate("+card.style.getPropertyValue("--rot")+")";const initial=frameTransform(card,card._auroraSource);card.animate([{transform:initial,opacity:card._auroraStartOpacity},{transform:end,opacity:1}],{duration:425,easing:ease});}}
+ return ringSlots.size>0;
 }
-
 
 function render(){
  if(!expanded||!overlay)return;
@@ -256,28 +257,27 @@ function open(){
  if(sleeping||!visibleRoot()||expanded||closing)return false;
  previousFocus=root.querySelector(".ReactVirtualized__Grid__innerScrollContainer .gpfocus")||root.querySelector(".ReactVirtualized__Grid__innerScrollContainer [data-aurora-slot] ._8yMpZzQWXLQ-");
  expanded=true;lastTransition=Date.now();view="overview";detail=null;selected=0;refreshRequested=false;
- overlay=el("section");overlay.id="aurora-home-center";overlay.setAttribute("aria-label","Aurora Control Center");overlay.append(el("div","ring"),el("div","center"));root.append(overlay);ring(true);root.setAttribute("data-aurora-center-expanded","");render();requestRefresh();return true;
+ overlay=el("section");overlay.id="aurora-home-center";overlay.setAttribute("aria-label","Aurora Control Center");overlay.append(el("div","center"));root.append(overlay);if(!ring()){expanded=false;overlay.remove();overlay=null;return false;}root.getBoundingClientRect();root.setAttribute("data-aurora-center-expanded","");render();requestRefresh();return true;
 }
 function finishClose(){
  if(closeTimer)clearTimeout(closeTimer);closeTimer=0;if(handoffTimer)clearTimeout(handoffTimer);handoffTimer=0;
- if(root?.hasAttribute("data-aurora-center-handoff")){root.getBoundingClientRect();for(const slot of root.querySelectorAll(SLOT))getComputedStyle(slot).opacity;}root?.removeAttribute("data-aurora-center-handoff");root?.removeAttribute("data-aurora-center-expanded");overlay?.remove();overlay=null;closing=false;previousFocus=null;navRows=[];suppressUntil=Date.now()+550;
+ root?.removeAttribute("data-aurora-center-returning");root?.removeAttribute("data-aurora-center-handoff");root?.removeAttribute("data-aurora-center-expanded");
+ for(const slot of ringSlots)cleanSlot(slot);ringSlots.clear();
+ overlay?.remove();overlay=null;closing=false;previousFocus=null;navRows=[];suppressUntil=Date.now()+250;
 }
 function close(immediate=false){
  if(!expanded&&!closing)return false;
  expanded=false;lastTransition=Date.now();refreshRequested=false;
  if(immediate===true||!motion()||!overlay){finishClose();return true;}
  if(closing)return false;closing=true;overlay.classList.add("closing");
- for(const card of overlay.querySelectorAll(".orbit-cover"))if(card._auroraSource?.isConnected){
-  const current="translate(-50%,-50%) rotate("+card.style.getPropertyValue("--rot")+")";
-  const target=frameTransform(card,card._auroraSource);
-  const from=getComputedStyle(card);card.animate([{transform:from.transform,opacity:from.opacity},{transform:target,opacity:card._auroraStartOpacity}],{duration:390,easing:ease,fill:"forwards"});
- }
- closeTimer=setTimeout(()=>{if(closing){root?.setAttribute("data-aurora-center-handoff","");finishClose();}},400);return true;
+ // Native cards transition directly back to Orbit's normal transforms. No clone swap.
+ root?.setAttribute("data-aurora-center-returning","");
+ closeTimer=setTimeout(finishClose,550);return true;
 }
 
 function bindRoot(){
- const next=rootNow();if(next===root&&root?.isConnected)return;
- close(true);hint?.remove();hint=null;root=next;if(!root)return;
+ const next=rootNow();if(next===root&&root?.isConnected){if(expanded&&!closing&&[...root.querySelectorAll(SLOT)].some(slot=>!ringSlots.has(slot)))ring();return;}
+ close(true);root?.removeAttribute("data-aurora-cover-glass");root?.removeAttribute("data-aurora-motion-off");hint?.remove();hint=null;root=next;if(!root)return;
  hint=el("button","","↓  Control Center");hint.id="aurora-home-center-hint";hint.type="button";hint.addEventListener("click",open);root.append(hint);applyPrefs();
 }
 function schedule(){if(!disposed&&!sleeping&&!frame)frame=requestAnimationFrame(()=>{frame=0;bindRoot();});}
@@ -286,7 +286,7 @@ observer=new MutationObserver(records=>{if(records.some(r=>r.type==="childList"|
 observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-aurora-true-orbit"]});
 document.addEventListener("vgp_ondirection",onDirection,true);document.addEventListener("vgp_onok",onOK,true);document.addEventListener("vgp_oncancel",onCancel,true);document.addEventListener("keydown",onKey,true);document.addEventListener("wheel",onWheel,{capture:true,passive:false});window.addEventListener("resize",resized);
 window.__auroraHomeCenter={
- verify(){return {version:VERSION,active:visibleRoot(),expanded,closing,sleeping,coverCount:overlay?.querySelectorAll(".orbit-cover").length??0,view,detail,selected,selectedLabel:flatButtons()[selected]?.textContent??null,prefs:{...prefs},refreshRequested,pending,health,userBridge:!!metrics?.user_bridge};},
+ verify(){return {version:VERSION,active:visibleRoot(),expanded,closing,sleeping,coverCount:ringSlots.size,view,detail,selected,selectedLabel:flatButtons()[selected]?.textContent??null,prefs:{...prefs},refreshRequested,pending,health,userBridge:!!metrics?.user_bridge};},
  open,close,
  setSleeping(value){const next=!!value;if(sleeping===next)return;sleeping=next;if(sleeping){close(true);document.querySelector("#aurora-island-toast")?.remove();clearTimeout(refreshTimer);refreshRequested=false;}else bindRoot();applyPrefs();},
  setData(data){if(sleeping||!data||typeof data!=="object")return;
@@ -298,6 +298,6 @@ window.__auroraHomeCenter={
  },
  actionResult(id,result){if(pending?.id!==id)return;pending=null;clearTimeout(actionTimer);resultMessage=result?.message||"No confirmation";if(result?.data)this.setData(result.data);if(expanded)render();},
  notify:showToast,
- destroy(){disposed=true;clearInterval(healthTimer);clearTimeout(actionTimer);clearTimeout(refreshTimer);clearTimeout(toastTimer);document.querySelector("#aurora-island-toast")?.remove();close(true);hint?.remove();observer?.disconnect();if(frame)cancelAnimationFrame(frame);for(const [type,fn] of [["vgp_ondirection",onDirection],["vgp_onok",onOK],["vgp_oncancel",onCancel],["keydown",onKey],["wheel",onWheel]])document.removeEventListener(type,fn,true);window.removeEventListener("resize",resized);style.remove();delete window.__auroraHomeCenter;}
+ destroy(){disposed=true;clearInterval(healthTimer);clearTimeout(actionTimer);clearTimeout(refreshTimer);clearTimeout(toastTimer);document.querySelector("#aurora-island-toast")?.remove();close(true);root?.removeAttribute("data-aurora-cover-glass");root?.removeAttribute("data-aurora-motion-off");hint?.remove();observer?.disconnect();if(frame)cancelAnimationFrame(frame);for(const [type,fn] of [["vgp_ondirection",onDirection],["vgp_onok",onOK],["vgp_oncancel",onCancel],["keydown",onKey],["wheel",onWheel]])document.removeEventListener(type,fn,true);window.removeEventListener("resize",resized);style.remove();delete window.__auroraHomeCenter;}
 };bindRoot();return "Aurora Home Control Center ready";
 })();

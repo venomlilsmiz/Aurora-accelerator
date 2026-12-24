@@ -190,3 +190,23 @@ UI classes; future Steam updates may require adapting it. Individual bubbles
 use higher-opacity violet/rose glass, larger white labels and dark selected
 text on pale pink/violet. The overall center remains transparent, with no
 large background plate. No shader compiler settings are changed.
+
+## Alpha 9 — continuous native Orbit transition
+
+The Home companion now moves the actual Steam carousel slots and their native
+visual transforms into the expanded ring. No game-cover clone or replacement
+Library tile is created. Opening sets explicit translated destinations and
+rotated scaled card targets; returning removes the expanded target while
+keeping the same native elements, focus, and normal Orbit properties. The
+animation finishes before restoring the separate Steam focus outline.
+Library has the same translucent violet glass, four-tile symbol and text
+at both sizes. Game artwork defaults to a subtle glass treatment (91% image
+opacity), with a Solid option under Appearance. Ordinary Home carousel
+navigation uses a matching eased 340ms movement. Reduced motion is respected.
+
+Live verification on Xbox Ally: 11 native slots expanded, zero duplicate
+cover nodes, zero overlap with individual dashboard controls, same Library
+background and symbol, same native focus, zero rounded-pixel position drift
+after return, no scroll jump, and live sensor status recovered. Actual
+perceived smoothness and physical controller interaction still require
+the user's confirmation.

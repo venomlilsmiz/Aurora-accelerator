@@ -3,3 +3,4 @@ ef5097da54bb90f907f8dd0c049b48acb8b310f5cd9bb2a3736f1e39f639c45e  Aurora-Control
 29589ccdb72d07af43fc4434fdbe69fb5bb24bbb20db2569c77727dd321b0fa8  Aurora-Control-Center-0.1.0-alpha.6.zip
 802fb7a9a1880a03de0daf118ac971550d251dd435d668ad6d2641df1aa25bd9  Aurora-Control-Center-0.1.0-alpha.7.zip
 329530e237d59c0e19db7ce07b2be3e0e23f00efe2a62cbe5836ce4bd079b27b  Aurora-Control-Center-0.1.0-alpha.8.zip
+2364901b0eb6db7dc53a7c5056123bcfe5d74b71f354231fbff46d1f75938f6a  Aurora-Control-Center-0.1.0-alpha.9.zip

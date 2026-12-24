@@ -148,6 +148,17 @@ class ControlCenterTests(unittest.TestCase):
         self.assertIn("rgba(82,43,103,.88)",js)
         self.assertIn("background:none;border:0;box-shadow:none;backdrop-filter:none",js)
 
+    def test_native_ring_transition_keeps_same_cards(self):
+        js=(Path(__file__).parent/"control_center/home-center.js").read_text()
+        self.assertIn('data-aurora-expanded-card',js)
+        self.assertIn('data-aurora-center-returning',js)
+        self.assertIn('DOMMatrixReadOnly',js)
+        self.assertIn('cleanSlot(slot)',js)
+        self.assertIn('coverCount:ringSlots.size',js)
+        self.assertNotIn('card.animate(',js)
+        self.assertNotIn('el("div","orbit-cover")',js)
+        self.assertIn('data-aurora-cover-glass',js)
+
     def test_home_package_contains_companion(self):
         out=self.root/"preview.zip"
         build(out)
