@@ -101,6 +101,13 @@ class ControlCenterTests(unittest.TestCase):
         self.assertIn("data-aurora-center-handoff",js)
         self.assertIn("prefers-reduced-motion",js)
 
+    def test_module_grid_and_local_preferences(self):
+        js=(Path(__file__).parent/"control_center/home-center.js").read_text()
+        for token in ('function changeField(', 'function back()', 'navRows.at(-1).push(b)', 'localStorage.setItem', 'data-motion-off', 'suppressUntil', 'fan controls are not connected'):
+            self.assertIn(token, js)
+        self.assertNotIn('Modules · preview', js)
+        self.assertNotIn('previousFocus.focus(', js)
+
     def test_home_package_contains_companion(self):
         out=self.root/"preview.zip"
         build(out)

@@ -90,3 +90,27 @@ and the original 11 native slots after exit. The final glass revision was verifi
 with a transparent full-screen background, no cover overlaps, and an opacity
 handoff into the original wheel with unchanged Home scroll position. Actual physical controller
 navigation and persistent activation after reinstall are still unverified.
+
+## Interactive Home module settings (alpha.5)
+
+The Modules page uses selectable buttons in a three-column D-pad grid. A opens
+a module, B returns to the previous page; Left/Right or A cycles a setting.
+Up at the top of a page returns to its parent, and Up from Overview returns
+to Home. Controls also accept pointer or keyboard input. An exit input guard
+consumes repeated vertical navigation during the return animation. The cover
+clones settle into native positions before an atomic paint handoff; the original
+Steam focus is left untouched.
+
+Local Steam Web UI preferences apply to the expanded cover size, motion,
+glass tint and blur, visible sensors, live sensor updates, battery and
+temperature highlighting, metric text, and the Home hint. Doctor performs an
+in-page dashboard check. Accelerator, Benchmark, Boot and AI have honest
+status pages, not fabricated hardware or service controls. Fan, TDP, charge
+limit, benchmark execution and external AI integrations are not connected.
+No device settings, boot files or game files are modified by these preferences.
+Preferences persist in local Steam Web UI storage if available.
+
+Verified on the Xbox Ally with synthetic Steam navigation events: A to open
+Modules, Right to Glass, A to open, Down to Blur, Right and Left to change and
+restore it, B twice, Up to close, repeated Up consumed, and Down to reopen.
+Physical controller and perceived flicker still require user confirmation.

@@ -5,7 +5,7 @@ import asyncio
 import json
 
 ENDPOINT = "http://127.0.0.1:8080/json/list"
-VERSION = 3
+VERSION = 4
 
 def allowed_ws(url):
     try:
