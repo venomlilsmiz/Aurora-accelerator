@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import {scanGaming,sleepDecision} from "./gaming-sleep.mjs";
-const run=promisify(execFile), dir=path.dirname(fileURLToPath(import.meta.url)), version=6;
+const run=promisify(execFile), dir=path.dirname(fileURLToPath(import.meta.url)), version=7;
 if(process.getuid()===0)throw Error("Must run as gaming user");
 const source=fs.readFileSync(path.join(dir,"home-center.js"),"utf8");
 const allowed=new Set(["accel_on","accel_off",...["rose","violet","cyan","white","off"].map(x=>"led_color_"+x),...["0","25","50","75","100"].map(x=>"led_level_"+x)]);

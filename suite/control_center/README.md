@@ -179,3 +179,14 @@ next-loop handling for explicit refresh and controls.
 The existing user service installation script includes the gaming detection
 module. Existing Decky packages can be updated independently. This is not a
 measured FPS or battery-life guarantee.
+
+## Alpha 8 — focus indicator and contrast
+
+Steam's native focus outline is rendered as a separate sibling of its hidden
+carousel card. The Home companion suppresses the observed focus-marker class
+only while the Aurora center is expanded, restoring the native indicator at
+the handoff without moving focus. The selector is tied to the observed Steam
+UI classes; future Steam updates may require adapting it. Individual bubbles
+use higher-opacity violet/rose glass, larger white labels and dark selected
+text on pale pink/violet. The overall center remains transparent, with no
+large background plate. No shader compiler settings are changed.

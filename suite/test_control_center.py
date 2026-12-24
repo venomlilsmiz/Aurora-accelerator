@@ -141,6 +141,13 @@ class ControlCenterTests(unittest.TestCase):
         """
         subprocess.run(["node","--input-type=module","-e",js,script.resolve().as_uri(),str(self.root/"proc")],check=True)
 
+    def test_focus_indicator_suppression_is_scoped_and_text_contrast(self):
+        js=(Path(__file__).parent/"control_center/home-center.js").read_text()
+        self.assertIn("[data-aurora-center-expanded]:not([data-aurora-center-handoff]) ._-5HDHEcJvzI- > .bXqaBMkoZYQ-",js)
+        self.assertIn("color:#261334;text-shadow:none",js)
+        self.assertIn("rgba(82,43,103,.88)",js)
+        self.assertIn("background:none;border:0;box-shadow:none;backdrop-filter:none",js)
+
     def test_home_package_contains_companion(self):
         out=self.root/"preview.zip"
         build(out)

@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const VERSION=6, ROOT="[data-aurora-true-orbit]", SLOT=".ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]";
+const VERSION=7, ROOT="[data-aurora-true-orbit]", SLOT=".ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]";
 window.__auroraHomeCenter?.destroy?.();
 const style=document.createElement("style");
 style.id="aurora-home-center-style";
@@ -10,6 +10,9 @@ style.textContent=`
 .BasicUI [data-aurora-center-expanded] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-center-expanded] #aurora-orbit-title {opacity:0!important;transition:none!important;}
 .BasicUI [data-aurora-center-expanded][data-aurora-center-handoff] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]{opacity:var(--aurora-visibility,1)!important;transition:none!important;}
 .BasicUI [data-aurora-center-expanded][data-aurora-center-handoff] #aurora-orbit-title{opacity:1!important;transition:none!important;}
+/* Steam's separate native focus marker is not inside the hidden card slot. */
+.BasicUI [data-aurora-center-expanded]:not([data-aurora-center-handoff]) ._-5HDHEcJvzI- > .bXqaBMkoZYQ-{opacity:0!important;outline:none!important;box-shadow:none!important;}
+
 
 #aurora-home-center {position:absolute;inset:48px 0 36px;z-index:30;overflow:hidden;color:#ffeffb;background:transparent!important;}
 #aurora-home-center[data-motion-off] .center{animation:none!important;}
@@ -47,7 +50,7 @@ style.textContent=`
 #aurora-home-center .center h2{font-size:22px;letter-spacing:-.045em;white-space:nowrap;}
 #aurora-home-center .subtitle{font-size:10px;white-space:nowrap;}
 #aurora-home-center .metrics{gap:7px;align-items:center;justify-items:center;}
-#aurora-home-center .metric{width:100%;max-width:88px;box-sizing:border-box;aspect-ratio:1/1;border-radius:50%;padding:5px;gap:3px;background:radial-gradient(ellipse at 32% 15%,#fff5,transparent 58%),var(--center-glass);border:1px solid #fff8;box-shadow:0 7px 20px #170a2c44,inset 0 1px 2px #ffecfcaa,inset 0 -2px 6px #c5afff22;backdrop-filter:blur(var(--center-blur,18px)) saturate(135%);}
+#aurora-home-center .metric{width:100%;max-width:88px;box-sizing:border-box;aspect-ratio:1/1;border-radius:50%;padding:5px;gap:3px;background:radial-gradient(ellipse at 32% 15%,#fff2,transparent 58%),var(--center-glass);border:1px solid #fff8;box-shadow:0 7px 20px #170a2c44,inset 0 1px 2px #ffecfcaa,inset 0 -2px 6px #c5afff22;backdrop-filter:blur(var(--center-blur,18px)) saturate(135%);}
 #aurora-home-center .metric strong{font-size:16px;letter-spacing:-.04em;}
 #aurora-home-center .metric span{font-size:10px;}
 #aurora-home-center .actions{gap:6px;}
@@ -58,6 +61,18 @@ style.textContent=`
 #aurora-home-center .statusline,#aurora-home-center .help{width:max-content;max-width:100%;margin:auto;}
 #aurora-home-center .settings{position:relative;max-height:186px;padding:2px;gap:5px;}
 #aurora-home-center button[data-selected],#aurora-home-center button:focus-visible{outline:1px solid #ffebf9;background:linear-gradient(140deg,#f7b5e9b8,#b799ef88);box-shadow:0 0 14px #ed8fde55,inset 0 1px #fff8;}
+/* Text remains legible on bright or busy game artwork. */
+#aurora-home-center .center h2{font-weight:760;text-shadow:0 1px 3px #140a26;}
+#aurora-home-center .subtitle{font-size:12px;font-weight:700;color:#fff;}
+#aurora-home-center .metric span{font-size:12px;font-weight:650;color:#fff;text-shadow:0 1px 3px #180c27;}
+#aurora-home-center .metric strong{font-size:18px;font-weight:760;color:#fff;text-shadow:0 1px 3px #180c27;}
+#aurora-home-center button{font-size:13px;font-weight:720;color:#fff;text-shadow:0 1px 2px #1c102b;border-color:#ffe4fa77;}
+#aurora-home-center .module{font-size:13px;font-weight:730;min-height:32px;}
+#aurora-home-center .setting strong{font-size:12px;color:#fff;}
+#aurora-home-center .note{font-size:12px;line-height:1.36;color:#fff;}
+#aurora-home-center .statusline,#aurora-home-center .help{font-size:11px;font-weight:650;color:#fff;}
+#aurora-home-center button[data-selected],#aurora-home-center button:focus-visible{background:linear-gradient(145deg,#ffd4ef,#d5b6ff);color:#261334;text-shadow:none;border-color:#fff;}
+#aurora-home-center button[data-selected] strong,#aurora-home-center button:focus-visible strong{color:#261334;}
 @media(max-height:500px){#aurora-home-center .center{padding:8px;gap:4px;}#aurora-home-center .center h2{font-size:17px;}#aurora-home-center .metric{padding:4px 6px;}}
 @media(prefers-reduced-motion:reduce){#aurora-home-center .center,#aurora-home-center.closing .center{animation:none!important;}#aurora-home-center button{transition:none;}}
 
@@ -93,7 +108,7 @@ function persist(){try{localStorage.setItem("aurora.home.preferences.v1",JSON.st
 function applyPrefs(){
  if(prefs.notifications==="Hide")document.querySelector("#aurora-island-toast")?.remove();if(hint)hint.style.display=sleeping||prefs.hint==="Hide"?"none":"";
  if(!overlay)return;
- const tints={Aurora:"linear-gradient(145deg,#ffe7f84d,#783f9d2e 40%,#24123c4d)",Rose:"linear-gradient(145deg,#ffb9da8a,#79335155)",Violet:"linear-gradient(145deg,#bdadff77,#39276466)",Clear:"linear-gradient(145deg,#ffffff26,#ffffff12)"};
+ const tints={Aurora:"linear-gradient(145deg,rgba(82,43,103,.88),rgba(43,23,66,.90))",Rose:"linear-gradient(145deg,rgba(110,47,81,.88),rgba(62,24,55,.90))",Violet:"linear-gradient(145deg,rgba(73,53,128,.88),rgba(37,26,77,.90))",Clear:"linear-gradient(145deg,rgba(55,49,66,.82),rgba(35,30,47,.88))"};
  overlay.toggleAttribute("data-motion-off",prefs.motion==="Off");overlay.style.setProperty("--center-glass",tints[prefs.tint]);overlay.style.setProperty("--center-blur",({Soft:8,Medium:16,Strong:24}[prefs.blur])+"px");
  overlay.querySelectorAll(".metric strong").forEach(n=>{n.style.fontSize=prefs.text==="Large"?"20px":""});
 }
