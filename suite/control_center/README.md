@@ -58,3 +58,11 @@ Run unit tests from the suite directory: python3 -m unittest test_control_center
 For development only: install the plugin source separately in a disposable Decky
 environment through the version's supported local plugin workflow. Do not
 overwrite any existing plugin. No production archive has been changed.
+
+## Decky runtime hotfix (alpha.3)
+Steam's legacy Decky context exposes React as SP_REACT. The frontend resolves
+that object before falling back to global React. Verified live on the Xbox Ally:
+the panel loads, battery/RAM/temperature readings render, module navigation and
+shortcut planning work, and the expanded modal opens inside the viewport.
+Actual physical controller navigation and hardware binding are unverified.
+No power settings are changed.

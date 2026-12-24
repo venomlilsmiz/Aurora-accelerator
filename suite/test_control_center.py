@@ -1,4 +1,5 @@
 import tempfile
+import subprocess
 import unittest
 from pathlib import Path
 from control_center.main import hardware, shortcut_plan, snapshot
@@ -62,6 +63,19 @@ class ControlCenterTests(unittest.TestCase):
 
     def test_decky_only(self):
         self.assertFalse(shortcut_plan("unknown","decky_only")["requires_input_validation"])
+
+    def test_legacy_frontend_uses_steam_react(self):
+        script = Path(__file__).parent / "control_center/dist/index.js"
+        # The installed Steam Decky legacy context provides SP_REACT, not React.
+        js = """
+        const vm = require('node:vm'), fs = require('node:fs');
+        const createElement = (type, props, ...children) => ({type,props,children});
+        const factory = vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'),
+          { DFL: { definePlugin: cb => cb }, SP_REACT: {createElement} });
+        const plugin = factory({});
+        if (plugin.title.children[0] !== 'Aurora Control Center' || !plugin.content) process.exit(1);
+        """
+        subprocess.run(["node","-e",js,str(script)],check=True)
 
     def test_invalid_input(self):
         for source, gesture in [("bad","hold"),("keyboard","bad")]:

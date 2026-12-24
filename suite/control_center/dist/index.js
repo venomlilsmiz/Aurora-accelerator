@@ -58,4 +58,4 @@ function Panel({serverApi,expanded=false}) {
  e("div",{style:{fontSize:11,color:"#d7a8cc"}},"Plans are session-only. No device events are captured or remapped.")));
 }
 return DFL.definePlugin(serverApi=>({title:e("div",null,"Aurora Control Center"),icon:e("span",null,"✦"),content:e(Panel,{serverApi})}));
-})(DFL,React);
+})(DFL,typeof SP_REACT !== 'undefined' ? SP_REACT : globalThis.React);
