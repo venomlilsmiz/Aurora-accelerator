@@ -27,6 +27,26 @@ class ControlCenterTests(unittest.TestCase):
         self.assertFalse(p["active"])
         self.assertTrue(p["preserve_existing_mapping"])
 
+    def test_xbox_ally_uses_library_not_original_crate(self):
+        self.device("ASUSTeK COMPUTER INC.", "ROG Xbox Ally RC73YA_RC73YA")
+        self.assertEqual(hardware(self.sys)["family"], "rog_xbox_ally")
+        self.assertEqual(hardware(self.sys)["suggested_shortcut"], "library")
+        self.assertFalse(shortcut_plan("rog_xbox_ally", "library")["active"])
+        with self.assertRaises(ValueError):
+            shortcut_plan("rog_xbox_ally", "armoury_crate")
+
+    def test_temperatures(self):
+        self.put(self.sys, "class/hwmon/hwmon0/name", "amdgpu")
+        self.put(self.sys, "class/hwmon/hwmon0/temp1_input", "64200")
+        self.put(self.sys, "class/hwmon/hwmon1/name", "k10temp")
+        self.put(self.sys, "class/hwmon/hwmon1/temp1_input", "58100")
+        state = snapshot(self.sys, self.proc)
+        self.assertEqual(state["gpu_temp"], 64.2)
+        self.assertEqual(state["cpu_temp"], 58.1)
+        self.put(self.sys, "class/hwmon/hwmon2/name", "amdgpu")
+        self.put(self.sys, "class/hwmon/hwmon2/temp1_input", "50000")
+        self.assertIsNone(snapshot(self.sys, self.proc)["gpu_temp"])
+
     def test_other_devices_require_choice(self):
         for vendor, product in [("Valve","Jupiter"),("Lenovo","Legion Go"),("OEM","Generic")]:
             self.device(vendor, product)

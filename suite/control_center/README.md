@@ -9,8 +9,10 @@ Not included in the production installer, no live activation, no privileged flag
 - Decky: compact dashboard, all modules, shortcut planning.
 - Dedicated hardware menu: planned controller-first expanded overlay, sharing a
   single settings/service contract with Decky (not a second power controller).
+  A larger Decky modal is now available when the legacy modal API is present;
+  the hardware-triggered independent overlay remains planned.
 - ROG Ally: suggest Armoury Crate, with configurable press, hold, double press.
-  Preserve the user's existing shortcut; test conflicts with OpenGamepadUI and
+  Xbox Ally models instead suggest the Library button. Preserve the user's existing shortcut; test conflicts with OpenGamepadUI and
   Steam before any binding. Keep a native-menu fallback and restore action.
 - Other devices: explicit capture of a supported button, chord or keyboard
   shortcut, plus Decky-only option. Never assume vendor button names or grab
@@ -18,7 +20,7 @@ Not included in the production installer, no live activation, no privileged flag
 
 The prototype reads DMI family hints, a single system battery's state of charge,
 and system RAM usage estimate (used RAM percentage). Missing metrics
-are unavailable, never fabricated. It does not measure FPS or GPU temperature.
+are unavailable, never fabricated. AMD CPU/GPU temperature readings are shown only for unambiguous hwmon sensors. FPS remains unavailable.
 No polling daemon, telemetry, writes, input access, power operations or background
 services are included. A shortcut plan is a session-only unverified selection.
 

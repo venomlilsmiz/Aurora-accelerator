@@ -20,7 +20,9 @@ def hardware(sys_root=Path("/sys")):
     vendor = read(root / "class/dmi/id/sys_vendor")
     product = read(root / "class/dmi/id/product_name")
     text = (vendor + " " + product).lower()
-    if ("asus" in text or "asustek" in text) and ("rog ally" in text or re.search(r"\brc7[123][a-z]?\b", text)):
+    if ("asus" in text or "asustek" in text) and ("rog xbox ally" in text or re.search(r"\brc73y[a-z](?:_|\b)", text)):
+        family, label = "rog_xbox_ally", "ROG Xbox Ally"
+    elif ("asus" in text or "asustek" in text) and ("rog ally" in text or re.search(r"\brc7[12][a-z]?\b", text)):
         family = "rog_ally"
         label = "ROG Ally"
     elif "steam deck" in text or ("valve" in text and any(x in text for x in ("jupiter", "galileo"))):
@@ -31,10 +33,10 @@ def hardware(sys_root=Path("/sys")):
         family, label = "msi_claw", "MSI Claw"
     else:
         family, label = "unknown", "Other / unverified handheld"
-    return {"family": family, "label": label, "suggested_shortcut": "armoury_crate" if family == "rog_ally" else "choose"}
+    return {"family": family, "label": label, "suggested_shortcut": "library" if family == "rog_xbox_ally" else "armoury_crate" if family == "rog_ally" else "choose"}
 
 def shortcut_plan(family, source="choose", gesture="hold", conflict="unknown"):
-    if source not in {"choose", "armoury_crate", "custom_button", "button_chord", "keyboard", "decky_only"}:
+    if source not in {"choose", "armoury_crate", "library", "custom_button", "button_chord", "keyboard", "decky_only"}:
         raise ValueError("Unknown shortcut")
     if gesture not in {"press", "hold", "double_press"}:
         raise ValueError("Unknown gesture")
@@ -42,6 +44,8 @@ def shortcut_plan(family, source="choose", gesture="hold", conflict="unknown"):
         raise ValueError("Unknown conflict state")
     if source == "armoury_crate" and family != "rog_ally":
         raise ValueError("Armoury Crate is specific to the ROG Ally preset")
+    if source == "library" and family != "rog_xbox_ally":
+        raise ValueError("Library is specific to the ROG Xbox Ally preset")
     return {"source": source, "gesture": gesture, "conflict": conflict, "state": "decky_only" if source == "decky_only" else "unverified_plan", "active": False, "requires_input_validation": source != "decky_only", "preserve_existing_mapping": True}
 
 def battery(sys_root):
@@ -65,9 +69,21 @@ def memory(proc_root):
         return None
     return round(100 * (total - available) / total)
 
+def temperature(sys_root, driver):
+    values = []
+    for device in sorted((Path(sys_root) / "class/hwmon").glob("hwmon*")):
+        if read(device / "name") != driver:
+            continue
+        value = number(read(device / "temp1_input"))
+        if value is not None and 0 < value < 150000:
+            values.append(round(value / 1000, 1))
+    return values[0] if len(values) == 1 else None
+
 def snapshot(sys_root=Path("/sys"), proc_root=Path("/proc")):
     return {"hardware": hardware(sys_root), "battery_percent": battery(sys_root),
-            "memory_percent": memory(proc_root), "fps": None, "gpu_temp": None,
+            "memory_percent": memory(proc_root), "fps": None,
+            "gpu_temp": temperature(sys_root, "amdgpu"),
+            "cpu_temp": temperature(sys_root, "k10temp"),
             "power_control": "not_validated", "diagnostics_upload": False}
 
 class Plugin:
