@@ -25,15 +25,21 @@ class SuiteTests(unittest.TestCase):
             for selector in ("#header.fWRX0yh9hj0-::before","#header.fWRX0yh9hj0-.gpfocuswithin::before"):
                 self.assertIn(".BasicUI:has([data-aurora-true-orbit]) "+selector,css)
             self.assertRegex(css,r"#header\.fWRX0yh9hj0-\.gpfocuswithin::before\s*\{\s*content:none !important;\s*opacity:0 !important;")
-        self.assertIn("VERSION = 5",(ROOT/"orbit/main.py").read_text())
-        self.assertIn("version:5}",(ROOT/"orbit/wheel.js").read_text())
+        self.assertIn("VERSION = 6",(ROOT/"orbit/main.py").read_text())
+        self.assertIn("version:6}",(ROOT/"orbit/wheel.js").read_text())
+    def test_orbit_native_divider_hidden_without_layout_change(self):
+        selector = '.BasicUI [data-aurora-true-orbit] .ReactVirtualized__Grid__innerScrollContainer > [role="listitem"] > .raCwrRi6010-:empty'
+        for file in ("glass/home.css","orbit/wheel.js"):
+            css=(ROOT/file).read_text()
+            self.assertIn(selector + " {\n background:none !important;\n}", css)
+        # The rule only changes paint, keeping virtualized list item geometry.
     def test_package_contents(self):
-        for name,directory in [("Aurora-Orbit-1.1.0-alpha.2.zip","AuroraOrbit/"),("Aurora-Glass-1.1.0-alpha.2.zip","Aurora Glass/"),("Aurora-Accelerator-2.1.0-alpha.1.zip","Aurora Accelerator/")]:
+        for name,directory in [("Aurora-Orbit-1.1.0-alpha.3.zip","AuroraOrbit/"),("Aurora-Glass-1.1.0-alpha.3.zip","Aurora Glass/"),("Aurora-Accelerator-2.1.0-alpha.1.zip","Aurora Accelerator/")]:
             with zipfile.ZipFile(ROOT/"packages"/name) as z:
                 self.assertIsNone(z.testzip())
                 self.assertTrue(all(x.startswith(directory) for x in z.namelist()))
                 self.assertTrue(all(".." not in Path(x).parts for x in z.namelist()))
-        with zipfile.ZipFile(ROOT/"packages/Aurora-Suite-1.0.0-alpha.3.zip") as z:
+        with zipfile.ZipFile(ROOT/"packages/Aurora-Suite-1.0.0-alpha.4.zip") as z:
             self.assertIsNone(z.testzip())
             self.assertTrue(all(any(x.startswith(d) for x in z.namelist()) for d in ["AuroraOrbit/","Aurora Glass/","Aurora Accelerator/"]))
     def test_public_archives_exclude_private_controls_and_wrappers(self):

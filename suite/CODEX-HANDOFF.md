@@ -279,3 +279,14 @@ immediately, a matching live-session CSS rule was applied as well. Persistent
 loader refresh after restart remains to be verified; no reboot was performed.
 100 local automated tests passed, including a package regression check.
 No private remote-control code is included in the public archives.
+
+## Orbit left-edge divider hotfix
+
+Live Steam inspection identified a native empty Recent Games separator
+(`raCwrRi6010-`) with a two-pixel gradient exposed by the Orbit wheel.
+Hide only its background inside the active Orbit marker and virtualized
+list item. Preserve the element, geometry, focus and scrolling. The live
+custom Glass stylesheet was backed up and patched; a session rule verified
+the gradient changed to none with unchanged bounds and all twelve native
+list children retained. No other themes, Steam binaries, button settings
+or private controls were modified. Persistent reload remains to be checked.

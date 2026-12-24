@@ -13,6 +13,10 @@
   const style = document.createElement("style");
   style.id = "aurora-true-orbit-runtime";
   style.textContent = `
+/* Aurora Orbit: hide the native Recent Games divider exposed by the wheel. */
+.BasicUI [data-aurora-true-orbit] .ReactVirtualized__Grid__innerScrollContainer > [role="listitem"] > .raCwrRi6010-:empty {
+ background:none !important;
+}
 [data-aurora-true-orbit], .BasicUI:has([data-aurora-true-orbit]) {--aurora-ease:cubic-bezier(.18,.78,.22,1);}
 /* Aurora Glass — game-only immersive home shelf. Accessible store/social pages remain in Steam's menu. */
 .BasicUI [data-aurora-true-orbit] .zlF-Nsad4p4- {
@@ -548,7 +552,7 @@
       if(state?.games&&state.original){state.games.splice(0,state.games.length,...state.original);try{state.dispatch(state.original.find(x=>x&&x!==state.selected)||state.original[0]);}catch(_){}}
       delete window.__auroraTrueOrbit;
     },
-    verify(){return {active:!!rootRef,items:activeGrid?.querySelectorAll("[data-aurora-slot]").length,selected:last,list:state?.games?.slice(),applied,wrap:!!rowPatch,header:!!headerPatch,version:5};},
+    verify(){return {active:!!rootRef,items:activeGrid?.querySelectorAll("[data-aurora-slot]").length,selected:last,list:state?.games?.slice(),applied,wrap:!!rowPatch,header:!!headerPatch,version:6};},
     refresh:schedule
   };
   schedule();

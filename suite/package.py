@@ -28,8 +28,8 @@ def archive(path, entries):
 def main():
     OUTPUT.mkdir(exist_ok=True)
     orbit=list(files(ROOT/"orbit","AuroraOrbit",ORBIT));glass=list(files(ROOT/"glass","Aurora Glass",GLASS));accel=list(files(ROOT,"Aurora Accelerator",ACCEL))
-    parts={"Aurora-Orbit-1.1.0-alpha.2.zip":orbit,"Aurora-Glass-1.1.0-alpha.2.zip":glass,"Aurora-Accelerator-2.1.0-alpha.1.zip":accel,
-           "Aurora-Suite-1.0.0-alpha.3.zip":orbit+glass+accel+[("README.md",ROOT/"README.md"),("LICENSE",ROOT/"LICENSE")]}
+    parts={"Aurora-Orbit-1.1.0-alpha.3.zip":orbit,"Aurora-Glass-1.1.0-alpha.3.zip":glass,"Aurora-Accelerator-2.1.0-alpha.1.zip":accel,
+           "Aurora-Suite-1.0.0-alpha.4.zip":orbit+glass+accel+[("README.md",ROOT/"README.md"),("LICENSE",ROOT/"LICENSE")]}
     hashes={name:archive(OUTPUT/name,entries) for name,entries in parts.items()}
     (OUTPUT/"SHA256SUMS.txt").write_text("".join(f"{digest}  {name}\n" for name,digest in hashes.items()))
     print(json.dumps(hashes,indent=2))
