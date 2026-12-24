@@ -3,6 +3,9 @@ import subprocess
 import unittest
 from pathlib import Path
 from control_center.main import hardware, shortcut_plan, snapshot
+from control_center.home_bridge import allowed_ws, VERSION
+from build_control_center import build, MEMBERS
+import zipfile
 
 class ControlCenterTests(unittest.TestCase):
     def setUp(self):
@@ -76,6 +79,36 @@ class ControlCenterTests(unittest.TestCase):
         if (plugin.title.children[0] !== 'Aurora Control Center' || !plugin.content) process.exit(1);
         """
         subprocess.run(["node","-e",js,str(script)],check=True)
+
+    def test_home_bridge_rejects_non_loopback_targets(self):
+        self.assertTrue(allowed_ws("ws://127.0.0.1:8080/devtools/page/TEST"))
+        for url in (None, "ws://localhost:8080/devtools/page/X",
+                    "ws://127.0.0.1:8081/devtools/page/X",
+                    "ws://127.0.0.1:8080/devtools/browser/X",
+                    "ws://user@127.0.0.1:8080/devtools/page/X",
+                    "wss://127.0.0.1:8080/devtools/page/X",
+                    "ws://127.0.0.1:8080/devtools/page/X?token=1"):
+            self.assertFalse(allowed_ws(url))
+
+    def test_home_companion_syntax(self):
+        subprocess.run(["node","--check",str(Path(__file__).parent/"control_center/home-center.js")],check=True)
+
+    def test_home_animation_and_bridge_version_match(self):
+        js=(Path(__file__).parent/"control_center/home-center.js").read_text()
+        self.assertIn("const VERSION="+str(VERSION),js)
+        self.assertIn("background:transparent!important",js)
+        self.assertNotIn("aurora-veil-in",js)
+        self.assertIn("data-aurora-center-handoff",js)
+        self.assertIn("prefers-reduced-motion",js)
+
+    def test_home_package_contains_companion(self):
+        out=self.root/"preview.zip"
+        build(out)
+        with zipfile.ZipFile(out) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(sorted(archive.namelist()),sorted("AuroraControlCenter/"+n for n in MEMBERS))
+            self.assertIn("AuroraControlCenter/home-center.js",archive.namelist())
+            self.assertIn("AuroraControlCenter/home_bridge.py",archive.namelist())
 
     def test_invalid_input(self):
         for source, gesture in [("bad","hold"),("keyboard","bad")]:

@@ -1,6 +1,7 @@
 """Read-only Aurora control center preview; no system writes or input grabbing."""
 from pathlib import Path
 import re
+import importlib.util
 
 def read(path):
     try:
@@ -89,6 +90,16 @@ def snapshot(sys_root=Path("/sys"), proc_root=Path("/proc")):
 class Plugin:
     async def _main(self):
         self.planned_shortcut = None
+        self.home_bridge = None
+        try:
+            spec = importlib.util.spec_from_file_location("aurora_home_bridge", Path(__file__).with_name("home_bridge.py"))
+            bridge = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(bridge)
+            self.home_bridge = bridge.HomeBridge(snapshot)
+            self.home_bridge.start()
+        except (OSError, ImportError, AttributeError, RuntimeError):
+            # Decky dashboard still works if the optional home integration is unavailable.
+            self.home_bridge = None
 
     async def status(self):
         return {**snapshot(), "shortcut": getattr(self, "planned_shortcut", None)}
@@ -100,3 +111,6 @@ class Plugin:
 
     async def _unload(self):
         self.planned_shortcut = None
+        if getattr(self, "home_bridge", None):
+            await self.home_bridge.stop()
+            self.home_bridge = None

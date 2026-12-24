@@ -21,8 +21,7 @@ Not included in the production installer, no live activation, no privileged flag
 The prototype reads DMI family hints, a single system battery's state of charge,
 and system RAM usage estimate (used RAM percentage). Missing metrics
 are unavailable, never fabricated. AMD CPU/GPU temperature readings are shown only for unambiguous hwmon sensors. FPS remains unavailable.
-No polling daemon, telemetry, writes, input access, power operations or background
-services are included. A shortcut plan is a session-only unverified selection.
+No telemetry, system writes, raw device input access or power operations are included. The optional home companion uses an asynchronous task within the existing Decky plugin to check the local Steam UI; no additional daemon is installed. A shortcut plan is a session-only unverified selection.
 
 ## Roadmap and acceptance criteria
 - Preserve existing Accelerator, Orbit and Glass; retain standalone install choices,
@@ -66,3 +65,28 @@ the panel loads, battery/RAM/temperature readings render, module navigation and
 shortcut planning work, and the expanded modal opens inside the viewport.
 Actual physical controller navigation and hardware binding are unverified.
 No power settings are changed.
+
+## Integrated Home Control Center (alpha.4)
+
+If Orbit is active, Down from a native Recent Games card opens the expanded
+ring without leaving the Home page. The existing artwork remains fully visible; the expanded ring has no dimming veil. Locally rendered cover art animates from each original
+card's position to the ring; Up reverses the animation. The native slots
+remain in place and only their paint is hidden while the overlay is active.
+Repeated Down is consumed rather than passing to hidden zero-size Steam
+controls. Left/Right selects the center actions, A confirms, and Up/Back
+returns to games. Wheel and pointer fallbacks are supported. Reduced motion
+disables the cover and center animations.
+
+The optional backend uses only the existing loopback Steam UI debugging
+endpoint with a strict target allowlist. It does not enable debug ports or
+transmit data externally. Four local sensor readings are refreshed while
+the center is expanded. No game artwork is packaged, only already-loaded
+cover sources are reused at runtime. No power optimization or hardware
+button binding is performed.
+
+The second live preview verified 11 covers, zero center overlaps, viewport
+bounds, entry and exit animations, synthetic controller Down/Up events,
+and the original 11 native slots after exit. The final glass revision was verified
+with a transparent full-screen background, no cover overlaps, and an opacity
+handoff into the original wheel with unchanged Home scroll position. Actual physical controller
+navigation and persistent activation after reinstall are still unverified.
