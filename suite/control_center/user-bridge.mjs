@@ -4,7 +4,8 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
-const run=promisify(execFile), dir=path.dirname(fileURLToPath(import.meta.url)), version=5;
+import {scanGaming,sleepDecision} from "./gaming-sleep.mjs";
+const run=promisify(execFile), dir=path.dirname(fileURLToPath(import.meta.url)), version=6;
 if(process.getuid()===0)throw Error("Must run as gaming user");
 const source=fs.readFileSync(path.join(dir,"home-center.js"),"utf8");
 const allowed=new Set(["accel_on","accel_off",...["rose","violet","cyan","white","off"].map(x=>"led_color_"+x),...["0","25","50","75","100"].map(x=>"led_level_"+x)]);
@@ -23,18 +24,36 @@ async function backend(action){
  try{const {stdout}=await run("/usr/bin/python3",[path.join(dir,"user_controls.py"),action],{timeout:18000,maxBuffer:32768});return JSON.parse(stdout)}
  catch(e){try{return JSON.parse(e.stdout)}catch{return {ok:false,message:"Backend timed out or became unavailable"}}}
 }
-let lastId="", lastToast="";
+let lastId="", lastToast="", sleepEnabled=true, sleeping=false, initialized=false, lastSensor=0, lastGameCheck=0, gameSignal=false, lastToastCheck=0;
 while(true){
+ let delay=2300;
  try{
+  const now=Date.now();
+  if(!initialized){const start=await evaluate("window.__auroraHomeCenter?.verify?.()??null").catch(()=>null);if(start?.prefs)sleepEnabled=start.prefs.gamingSleep!=="Off";initialized=true;}
+  if(now-lastGameCheck>=3000){gameSignal=scanGaming();lastGameCheck=now;}
+  const shouldSleep=sleepDecision(sleepEnabled,gameSignal,sleeping);
+  if(shouldSleep){
+   if(!sleeping){
+    // One final home message; no per-game polling or sensor subprocesses.
+    await evaluate("window.__auroraHomeCenter?.setSleeping?.(true);true").catch(()=>null);
+    sleeping=true;lastToast="";lastSensor=0;
+   }
+   await sleep(3500);continue;
+  }
+  if(sleeping){sleeping=false;lastSensor=0;await evaluate("window.__auroraHomeCenter?.setSleeping?.(false);true").catch(()=>null);}
+
   const s=await evaluate("({orbit:!!document.querySelector('[data-aurora-true-orbit]'), center:window.__auroraHomeCenter?.verify?.()??null})");
   if(s?.orbit){
-   if(s.center?.version!==version){await evaluate(source);lastId="";}
+   if(s.center?.version!==version){await evaluate(source);lastId="";lastSensor=0;}
    else {
-    if(s.center.prefs?.notifications==="Show"){
+    sleepEnabled=s.center.prefs?.gamingSleep!=="Off";
+    if(s.center.sleeping)await evaluate("window.__auroraHomeCenter?.setSleeping?.(false);true");
+    if(s.center.active&&s.center.prefs?.notifications==="Show"&&now-lastToastCheck>=2000){
+     lastToastCheck=now;
      const msg=await evaluate("(()=>{const e=document.querySelector('#browserview_target [role=alert]');if(!e||!e.children.length)return '';return Array.from(e.children).filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0&&getComputedStyle(n).visibility!=='hidden').map(n=>n.innerText).join(' ').trim().slice(0,120)})()","toast").catch(()=>null);
      if(msg&&msg!==lastToast)await evaluate("window.__auroraHomeCenter?.notify?.("+JSON.stringify(msg)+");true");
      if(typeof msg==="string")lastToast=msg;
-    }else lastToast="";
+    }else if(!s.center.active||s.center.prefs?.notifications!=="Show")lastToast="";
     if(s.center.expanded){
     const p=s.center.pending;
     if(p&&typeof p.id==="string"&&/^[a-z0-9-]{1,64}$/.test(p.id)&&p.id!==lastId&&allowed.has(p.action)){
@@ -42,11 +61,16 @@ while(true){
      const r=await backend(p.action);
      await evaluate("window.__auroraHomeCenter?.actionResult?.("+JSON.stringify(p.id)+","+JSON.stringify(r)+");true");
     }
-    const data=await backend("status");
-    if(data.user_bridge===true)await evaluate("window.__auroraHomeCenter?.setData?.("+JSON.stringify(data)+");true");
+    const poll=s.center.refreshRequested||now-lastSensor>=4500;
+    if(poll){
+     lastSensor=Date.now();
+     const data=await backend("status");
+     if(data.user_bridge===true)await evaluate("window.__auroraHomeCenter?.setData?.("+JSON.stringify(data)+");true");
+    }
     }
    }
-  }
+   if(!s.center?.expanded&&s.center?.prefs?.notifications==="Hide")delay=4200;
+  }else delay=4200;
  }catch{}
- await sleep(1800);
+ await sleep(delay);
 }

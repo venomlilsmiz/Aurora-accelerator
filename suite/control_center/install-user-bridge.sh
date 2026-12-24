@@ -10,7 +10,7 @@ unit="$HOME/.config/systemd/user/aurora-home-control.service"
 if [[ -L "$dest" || -L "$unit" ]]; then echo "Unsafe symlink"; exit 1; fi
 mkdir -p -- "$dest" "$(dirname -- "$unit")"
 chmod 700 "$dest"
-for f in home-center.js user_controls.py main.py user-bridge.mjs; do install -m 600 -- "$src/$f" "$dest/$f"; done
+for f in home-center.js user_controls.py main.py user-bridge.mjs gaming-sleep.mjs; do install -m 600 -- "$src/$f" "$dest/$f"; done
 nodepath=$(command -v node)
 cat > "$unit" <<EOF
 [Unit]

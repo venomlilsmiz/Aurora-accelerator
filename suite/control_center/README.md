@@ -153,3 +153,29 @@ same-value 50% LED brightness confirmed by driver, boot entries and advisor
 rendered, and a synthetic Steam toast delivered to the island. Real Steam
 notifications, physical colors, and changes to the Accelerator worker count
 remain to be verified by the user.
+
+## Alpha 7 — floating bubbles and Gaming Sleep
+
+The integrated Home center no longer has a single glass plate. It uses four
+independent circular metric bubbles, a floating heading, rounded module and
+setting pills with restrained highlights, and a transparent surrounding area.
+Glass blur is capped at 24 px and there are no continuous decorative
+animations; the existing entry/exit movements are retained.
+
+Gaming Sleep defaults to On in Appearance. The unprivileged bridge checks local
+same-user process metadata for positive Steam game IDs (ignoring known Steam
+and shader helpers). A detected game session closes/hides only Aurora's Home
+overlay and stops the bridge's Steam toast polling and sensor subprocesses.
+It does not stop Steam, disable native Steam notifications, change the
+Accelerator setting, alter game processes, or disable the separate Orbit/Glass
+theme. It checks for game exit about every 3.5 seconds and resumes the home
+bridge automatically. Game detection is heuristic; games launched outside
+Steam or without its ID environment may not be detected. No process environment
+contents are stored or transmitted. Disable Gaming Sleep in Appearance before
+launching a game if Aurora needs to remain available. Regular sensor polling
+while the center is open is reduced to about 4.5–6 seconds, with immediate
+next-loop handling for explicit refresh and controls.
+
+The existing user service installation script includes the gaming detection
+module. Existing Decky packages can be updated independently. This is not a
+measured FPS or battery-life guarantee.

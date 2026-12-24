@@ -123,6 +123,24 @@ class ControlCenterTests(unittest.TestCase):
         (led/"multi_index").write_text("red green blue")
         self.assertFalse(u.led_details(self.sys)["available"])
 
+    def test_gaming_sleep_policy(self):
+        import os
+        game = self.root/"proc"/"123"
+        game.mkdir(parents=True)
+        (game/"comm").write_text("game.exe")
+        (game/"environ").write_bytes(b"SteamAppId=123\0SteamGameId=123\0IGNORED=private\0")
+        script=Path(__file__).parent/"control_center/gaming-sleep.mjs"
+        js="""
+        const {scanGaming,isGameEnvironment,sleepDecision}=await import(process.argv[1]);
+        const assert=(v)=>{if(!v)process.exit(1)};
+        assert(scanGaming(process.argv[2])===true);
+        assert(isGameEnvironment('fossilize_repla','SteamAppId=1\\0SteamGameId=1')===false);
+        assert(isGameEnvironment('game','SteamAppId=0\\0SteamGameId=0')===false);
+        assert(sleepDecision(true,true) && !sleepDecision(false,true));
+        assert(sleepDecision(true,null,true) && !sleepDecision(true,false,true));
+        """
+        subprocess.run(["node","--input-type=module","-e",js,script.resolve().as_uri(),str(self.root/"proc")],check=True)
+
     def test_home_package_contains_companion(self):
         out=self.root/"preview.zip"
         build(out)
