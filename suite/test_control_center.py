@@ -1,0 +1,73 @@
+import tempfile
+import unittest
+from pathlib import Path
+from control_center.main import hardware, shortcut_plan, snapshot
+
+class ControlCenterTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.sys = self.root / "sys"
+        self.proc = self.root / "proc"
+
+    def put(self, root, name, data):
+        p = root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(data)
+
+    def device(self, vendor, product):
+        self.put(self.sys, "class/dmi/id/sys_vendor", vendor)
+        self.put(self.sys, "class/dmi/id/product_name", product)
+
+    def test_ally_suggests_crate_without_binding(self):
+        self.device("ASUSTeK COMPUTER INC.", "ROG Ally RC71L")
+        self.assertEqual(hardware(self.sys)["suggested_shortcut"], "armoury_crate")
+        p = shortcut_plan("rog_ally", "armoury_crate")
+        self.assertFalse(p["active"])
+        self.assertTrue(p["preserve_existing_mapping"])
+
+    def test_other_devices_require_choice(self):
+        for vendor, product in [("Valve","Jupiter"),("Lenovo","Legion Go"),("OEM","Generic")]:
+            self.device(vendor, product)
+            self.assertEqual(hardware(self.sys)["suggested_shortcut"], "choose")
+            with self.assertRaises(ValueError):
+                shortcut_plan(hardware(self.sys)["family"], "armoury_crate")
+
+    def test_conflict_never_activates(self):
+        for state in ("clear","unknown","present"):
+            plan=shortcut_plan("unknown","button_chord","double_press",state)
+            self.assertFalse(plan["active"])
+            self.assertTrue(plan["requires_input_validation"])
+
+    def test_decky_only(self):
+        self.assertFalse(shortcut_plan("unknown","decky_only")["requires_input_validation"])
+
+    def test_invalid_input(self):
+        for source, gesture in [("bad","hold"),("keyboard","bad")]:
+            with self.assertRaises(ValueError):
+                shortcut_plan("unknown", source, gesture)
+
+    def test_missing_metrics_not_fabricated(self):
+        state=snapshot(self.sys,self.proc)
+        for key in ("battery_percent","memory_percent","fps","gpu_temp"):
+            self.assertIsNone(state[key])
+        self.assertFalse(state["diagnostics_upload"])
+
+    def test_read_only_metrics(self):
+        self.put(self.sys,"class/power_supply/BAT0/type","Battery")
+        self.put(self.sys,"class/power_supply/BAT0/capacity","73")
+        self.put(self.proc,"meminfo","MemTotal: 1000 kB\nMemAvailable: 400 kB\n")
+        state=snapshot(self.sys,self.proc)
+        self.assertEqual(state["battery_percent"],73)
+        self.assertEqual(state["memory_percent"],60)
+        self.assertEqual(state["power_control"],"not_validated")
+
+    def test_ambiguous_battery(self):
+        for name in ("BAT0","BAT1"):
+            self.put(self.sys,f"class/power_supply/{name}/type","Battery")
+            self.put(self.sys,f"class/power_supply/{name}/capacity","50")
+        self.assertIsNone(snapshot(self.sys,self.proc)["battery_percent"])
+
+if __name__ == "__main__":
+    unittest.main()

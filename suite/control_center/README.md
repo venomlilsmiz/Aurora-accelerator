@@ -1,0 +1,58 @@
+# Aurora Control Center — developer preview
+
+MIT · Aurora contributors. Independent source prototype for the existing Suite.
+Uses the same legacy Decky frontend contract as the current Orbit preview;
+actual compatibility with installed Decky and Steam versions must be tested.
+Not included in the production installer, no live activation, no privileged flags.
+
+## Entry points
+- Decky: compact dashboard, all modules, shortcut planning.
+- Dedicated hardware menu: planned controller-first expanded overlay, sharing a
+  single settings/service contract with Decky (not a second power controller).
+- ROG Ally: suggest Armoury Crate, with configurable press, hold, double press.
+  Preserve the user's existing shortcut; test conflicts with OpenGamepadUI and
+  Steam before any binding. Keep a native-menu fallback and restore action.
+- Other devices: explicit capture of a supported button, chord or keyboard
+  shortcut, plus Decky-only option. Never assume vendor button names or grab
+  input events globally. No live button capture is implemented in this preview.
+
+The prototype reads DMI family hints, a single system battery's state of charge,
+and system RAM usage estimate (used RAM percentage). Missing metrics
+are unavailable, never fabricated. It does not measure FPS or GPU temperature.
+No polling daemon, telemetry, writes, input access, power operations or background
+services are included. A shortcut plan is a session-only unverified selection.
+
+## Roadmap and acceptance criteria
+- Preserve existing Accelerator, Orbit and Glass; retain standalone install choices,
+  original pink/purple palette, hotfixes and safe activation flow. Add Control Center
+  as optional after live validation, then module-specific install/disable/rollback.
+- Shared provider layer: detect Steam, OpenGamepadUI/PowerStation, HHD, other Decky
+  controllers and existing profiles. Do not run two TDP/fan writers. Unknown
+  capabilities stay stock; require explicit consent and isolated tests.
+- Pulse: frame-time-aware adaptive TDP within verified device limits; AC/battery
+  profiles, hysteresis and fallback. Frost: firmware-safe curve bounds and failback.
+- Battery: verified charge limits, runtime estimates and target battery life.
+- Doctor: local actionable diagnostics, explain proposed changes, reversible repair,
+  explicit preview/consent before any data sharing. Benchmark: repeatable local A/B
+  runs, FPS/1% lows/frame times, temperature and power; do not accept unequal work.
+- Vision: Gamescope/Proton-compatible scaling and optional frame generation only
+  with per-game checks, latency disclosure and anti-cheat compatibility guardrails.
+- Dynamic Island: lightweight volume/charge/Bluetooth/notification surfaces;
+  no permanent overlay when idle, optional animation/reduced motion.
+- Boot: separate reversible theme, no bootloader changes by default.
+- Optional AI: local recommendations first, separate explicit network integration
+  and consent if ever enabled. No autonomous system changes.
+- Appearance: natural native gamepad focus order, translucent rounded cards,
+  subtle transitions, legible type, display-aware sizing, no obstructive top-right
+  bubble. Test 720p and 1080p, keyboard, touch, controller, reduced motion.
+- Add a dedicated menu adapter only after supported input backend selection,
+  shortcut collision checks, non-destructive installation and rollback tests.
+  Preserve native Quick Access, game controls, suspend/resume, and button mapping.
+  Protect existing private custom controls and never bundle private integration.
+- Verify controller navigation and live overlay layering on ROG Ally Z1 and a device
+  without the Armoury Crate button. No stable release until tested.
+
+Run unit tests from the suite directory: python3 -m unittest test_control_center -v.
+For development only: install the plugin source separately in a disposable Decky
+environment through the version's supported local plugin workflow. Do not
+overwrite any existing plugin. No production archive has been changed.
