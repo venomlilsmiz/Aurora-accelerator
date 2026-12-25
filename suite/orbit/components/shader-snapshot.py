@@ -12,7 +12,7 @@ PROGRESS=re.compile(r"Still replaying (\d+) \((\d+)%[,]\s*(\d+)/(\d+)\)")
 END=re.compile(r"Destroyed compile job (\d+)")
 STAMP=re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\]")
 CACHE=re.compile(rb"/shadercache/(\d+)/")
-def tail_lines(path, limit=196608):
+def tail_lines(path, limit=524288):
     try:
         with path.open("rb") as f:
             f.seek(0,os.SEEK_END); size=f.tell()
@@ -22,22 +22,80 @@ def tail_lines(path, limit=196608):
         return lines if size<=limit else lines[1:]
     except OSError:
         return []
+BUCKET=re.compile(r"Processing downloaded cache for AppID (\d+), BucketID (\d+)")
+COMMIT=re.compile(r"Committed bucket (\d+) \(AppID (\d+)\) from (\d+) to (\d+)")
+REPLAY=re.compile(r"Starting replay of FOZ databases for AppID (\d+)")
+COMPLETE=re.compile(r"\[\s*App ID (\d+)\s*\] fossilize_replay completed")
+FILE_APP=re.compile(r"/shadercache/(\d+)/")
 def status_from_lines(lines):
     current=None
+    file_app=None
     last={}
+    newest={}
+    pending={}
+    completed={}
     for line in lines:
         ts=STAMP.search(line); timestamp=ts.group(1) if ts else None
-        m=START.search(line)
-        if m:
-            current=int(m[1]);last[current]={"appid":current,"percent":None,"updated":timestamp}
-        m=PROGRESS.search(line)
-        if m:
+        if m:=COMMIT.search(line):
+            bucket,app,old,new=map(int,m.groups())
+            newest[(app,bucket)]=new
+        if m:=BUCKET.search(line):
+            app,bucket=map(int,m.groups())
+            pending[app]=(bucket,newest.get((app,bucket)))
+        if m:=START.search(line):
+            app=int(m[1]);current=app;file_app=None
+            prior=last.get(app,{})
+            bucket,manifest=pending.pop(app,(None,None))
+            key=(bucket,manifest)
+            known=all(v is not None for v in key)
+            prevkey=(prior.get("bucket"),prior.get("manifest"))
+            kind="new_job"
+            if known and key in completed.get(app,set()):
+                kind="repeat_manifest"
+            elif prior and prior.get("outcome")=="completed" and known and all(v is not None for v in prevkey):
+                kind="new_package"
+            elif prior and prior.get("outcome")!="completed" and known and key==prevkey:
+                kind="retry"
+            last[app]={"appid":app,"percent":None,"updated":timestamp,"started":timestamp,
+                       "bucket":bucket,"manifest":manifest,"job_kind":kind,"phase":0,
+                       "warnings":0,"previous_warnings":prior.get("warnings",0),"outcome":"running"}
+        if m:=REPLAY.search(line):
             app=int(m[1]);current=app
-            last[app]={"appid":app,"percent":max(0,min(100,int(m[2]))),"processed":int(m[3]),"total":int(m[4]),"updated":timestamp}
-        m=END.search(line)
-        if m and current==int(m[1]):
-            current=None
+            d=last.setdefault(app,{"appid":app,"job_kind":"unknown","warnings":0})
+            d.update(phase=d.get("phase",0)+1,percent=None,processed=None,total=None,
+                     updated=timestamp,outcome="running",last_advance=timestamp)
+        if m:=PROGRESS.search(line):
+            app=int(m[1]);current=app
+            d=last.setdefault(app,{"appid":app,"job_kind":"unknown","warnings":0,"phase":1})
+            progress=(int(m[2]),int(m[3]))
+            if (d.get("percent"),d.get("processed"))!=progress:
+                d["last_advance"]=timestamp
+            d.update(percent=max(0,min(100,progress[0])),processed=progress[1],total=int(m[4]),
+                     updated=timestamp,outcome="running")
+        if "Processing FOZ cache file at " in line:
+            match=FILE_APP.search(line)
+            file_app=int(match[1]) if match else None
+        elif "FOZ underflow" in line:
+            if current is not None and file_app==current and current in last:
+                last[current]["warnings"]=last[current].get("warnings",0)+1
+        if m:=COMPLETE.search(line):
+            app=int(m[1])
+            d=last.get(app)
+            if d:
+                d.update(outcome="completed",updated=timestamp,percent=100)
+                key=(d.get("bucket"),d.get("manifest"))
+                if all(v is not None for v in key):completed.setdefault(app,set()).add(key)
+            if current==app:current=None
+        if m:=END.search(line):
+            app=int(m[1])
+            if app in last and last[app].get("outcome")!="completed":
+                last[app].update(outcome="interrupted",updated=timestamp)
+            if current==app:current=None
     return current,last
+def age_seconds(value):
+    if not value:return None
+    try:return max(0,int((dt.datetime.now()-dt.datetime.fromisoformat(value)).total_seconds()))
+    except (ValueError,TypeError):return None
 def active_workers():
     out={}
     try: entries=os.scandir("/proc")
@@ -72,12 +130,16 @@ def accelerator_state():
     try:
         with (STEAM/"ubuntu12_64/fossilize_replay").open("rb") as f:
             head=f.read(256)
+            stock=head.startswith(b"\x7fELF")
             old=b"AURORA_SHADER_ACCELERATOR_V1" in head
             adaptive=b"Aurora 2.0 development engine" in head
-            installed=old or adaptive
+            installed=old or adaptive or stock
             if adaptive: root=STEAM.parent/"aurora-adaptive-engine"
         enabled=installed and (root/"enabled").is_file()
-        return {"installed":installed,"enabled":enabled}
+        if stock:
+            cfg=(STEAM/"steam_dev.cfg").read_text()
+            enabled=enabled and bool(re.search(r"^\s*unShaderBackgroundProcessingThreads\s+8\s*$",cfg,re.M))
+        return {"installed":installed,"enabled":enabled,"mode":"worker-only" if stock else "legacy"}
     except OSError:return {"installed":False,"enabled":False}
 def snapshot():
     accel=accelerator_state()
@@ -86,13 +148,18 @@ def snapshot():
     current,last=status_from_lines(lines)
     workers=active_workers()
     if not workers:
-        return {"state":"idle","percent":None,"accelerator":accel}
+        return {"state":"idle","percent":None,"accelerator":accel,
+                "last_job":max(last.values(),key=lambda d:d.get("updated") or "",default=None)}
     ids={app for app,parent,status,threads,deadline in workers.values()}
     app=current if current in ids else next(iter(sorted(ids)))
     data=last.get(app,{})
     children=sum(1 for i,(a,parent,status,threads,deadline) in workers.items() if a==app and parent in workers and status not in ("T","t"))
     master=next((w for pid,w in workers.items() if w[0]==app and w[1] not in workers),None)
-    return {"state":"compiling","appid":app,"name":name_for(app),"percent":data.get("percent"),"workers":children,"configured_workers":master[3] if master else None,"timeout":master[4] if master else None,"accelerator":accel,"processed":data.get("processed"),"total":data.get("total"),"updated":data.get("updated")}
+    return {"state":"compiling","job_kind":data.get("job_kind"),"phase":data.get("phase"),
+            "cache_warnings":data.get("warnings",0),"previous_warnings":data.get("previous_warnings",0),
+            "log_age":age_seconds(data.get("updated")),"advance_age":age_seconds(data.get("last_advance")),
+            "appid":app,"name":name_for(app),"percent":data.get("percent"),"workers":children,"configured_workers":master[3] if master else None,"timeout":master[4] if master else None,"accelerator":accel,"processed":data.get("processed"),"total":data.get("total"),"updated":data.get("updated")}
 if __name__=="__main__":
     print(json.dumps(snapshot(),ensure_ascii=False))
+
 

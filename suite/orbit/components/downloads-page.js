@@ -38,6 +38,7 @@ shaderStyle.textContent=`
 .aurora-shader-card .as-percent{font-size:19px;color:#fff0fc;font-weight:750;font-variant-numeric:tabular-nums}
 .aurora-shader-card .as-name{font-weight:700;font-size:20px;line-height:1.25;margin:5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aurora-shader-card .as-meta{font-size:12px;color:#ead3ed;margin-top:5px}
+.aurora-shader-card .as-detail{font-size:12px;color:#fff1b8;margin-top:4px;line-height:1.3}.aurora-shader-card .as-detail:empty{display:none}
 .aurora-shader-card .as-track{height:7px;border-radius:99px;overflow:hidden;background:#fff2fe21;margin-top:10px}
 .aurora-shader-card .as-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#a883fd,#f189d8,#ffb9e7);transition:width .45s ease}
 #aurora-shader-preview .as-head{font-size:12px}
@@ -54,7 +55,7 @@ function makeShaderCard(id){
  const card=mk("section","aurora-shader-card");card.id=id;card.setAttribute("aria-label","Vulkan shader processing");
  const head=mk("div","as-head");head.append(mk("span","","Vulkan shader processing"),mk("span","as-percent",""));
  const track=mk("div","as-track");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Shader compilation");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.append(mk("div","as-fill"));
- card.append(head,mk("div","as-name","Checking Steam…"),track,mk("div","as-meta",""));return card;
+ card.append(head,mk("div","as-name","Checking Steam…"),track,mk("div","as-meta",""),mk("div","as-detail",""));return card;
 }
 function renderShader(card){
  if(!card)return;
@@ -65,9 +66,15 @@ function renderShader(card){
  t(".as-percent",pct===null?"":pct+"%");
  const configured=Number.isFinite(d.configured_workers)?"/"+d.configured_workers:"";
  const workerText=active?(d.workers+configured+" CPU workers · Background processing"):"";
- const auto=d.accelerator?.enabled?(active&&d.appid===1422450&&d.timeout===60?"Aurora accelerated · 60s deadline":"Aurora Auto · Deadlock profile"):"";
+ const auto=d.accelerator?.enabled?(d.accelerator.mode==="worker-only"?"Aurora · 8-worker mode · stock compiler":"Aurora enabled"):"";
  const replay=active&&Number.isFinite(d.processed)&&Number.isFinite(d.total)?d.processed.toLocaleString()+" / "+d.total.toLocaleString()+" entries":"";
+ const jobLabel={new_package:"New shader package",repeat_manifest:"Same cache version replayed",retry:"Retry of same cache version",new_job:"New processing job"}[d.job_kind]||"";
+ const phase=active&&d.phase>1?"Replay phase "+d.phase:"";
+ const fresh=active&&Number.isFinite(d.log_age)?"Log "+d.log_age+"s ago":"";
+ const warning=active?(d.cache_warnings||d.previous_warnings||0):(d.last_job?.warnings||0);
+ const watch=active&&d.log_age>=45?"Waiting for Steam log":active&&d.advance_age>=120?"No reported change for 2+ min":"";
  t(".as-meta",[workerText,replay,auto].filter(Boolean).join(" · "));
+ t(".as-detail",[active?jobLabel:"",phase,fresh,watch,warning?warning+" cache read warning"+(warning===1?"":"s")+" (not confirmed corruption)":"",!active&&d.last_job?.outcome==="completed"?"Last job completed":""].filter(Boolean).join(" · "));
  const track=card.querySelector(".as-track");track.hidden=!active||pct===null;
  if(pct!==null){track.setAttribute("aria-valuenow",String(pct));card.querySelector(".as-fill").style.width=pct+"%"}else track.removeAttribute("aria-valuenow");
 }
@@ -112,6 +119,7 @@ window.__auroraShaderStatus={
 shaderRefresh();
 
 
-window.__auroraDownloadPage={verify:()=>({version:1,rules:s.sheet?.cssRules.length??0,visible:!!document.querySelector(".kBw3oxuz7a0-")}),destroy(){window.__auroraShaderStatus?.destroy?.();s.remove();delete window.__auroraDownloadPage}};
+window.__auroraDownloadPage={verify:()=>({version:2,rules:s.sheet?.cssRules.length??0,visible:!!document.querySelector(".kBw3oxuz7a0-")}),destroy(){window.__auroraShaderStatus?.destroy?.();s.remove();delete window.__auroraDownloadPage}};
 return "Aurora downloads page ready";
 })();
+

@@ -70,7 +70,7 @@ class Plugin:
         present = await Plugin.evaluate(self, "({orbit:window.__auroraTrueOrbit?.verify?.()?.version ?? 0,page:window.__auroraDownloadPage?.verify?.()?.version ?? 0,home:window.__auroraHomeDownloads?.verify?.()?.version ?? 0,shader:window.__auroraShaderStatus?.verify?.() ?? null})")
         if present and present.get("orbit") != VERSION:
             await Plugin.evaluate(self, self.script)
-        if present and present.get("page") != 1 and self.download_scripts.get("Steam Big Picture Mode"):
+        if present and present.get("page") != 2 and self.download_scripts.get("Steam Big Picture Mode"):
             await Plugin.evaluate(self, self.download_scripts["Steam Big Picture Mode"])
         if present and present.get("home") != 2 and self.download_scripts.get("HomeDownloads"):
             await Plugin.evaluate(self, self.download_scripts["HomeDownloads"])
@@ -147,3 +147,4 @@ class Plugin:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
         await Plugin.disable(self)
+
