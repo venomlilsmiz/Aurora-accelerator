@@ -36,4 +36,43 @@ class Monitor(unittest.TestCase):
     def test_missing_history_not_false_repeat(self):
         _,last=m.status_from_lines(["Starting processing job for app 1422450!"]+done()+["Starting processing job for app 1422450!"])
         self.assertEqual(last[1422450]["job_kind"],"new_job")
+    def test_activity_and_stall_states(self):
+        m._cpu_sample=None
+        clock=m.os.sysconf("SC_CLK_TCK")
+        sample={13:(1422450,1,"R",8,10,clock,201)}
+        self.assertIsNone(m.cpu_activity(sample,1422450,100))
+        sample[13]=(1422450,1,"R",8,10,clock*6,201)
+        self.assertEqual(m.cpu_activity(sample,1422450,105),1.0)
+        self.assertEqual(m.health_status(60,130,1.0,96),"busy_no_progress")
+        self.assertEqual(m.health_status(60,130,0.0,96),"possible_stall")
+        self.assertEqual(m.health_status(60,130,None,96),"awaiting_sample")
+        sample[13]=(1422450,1,"R",8,10,clock*7,202)
+        self.assertIsNone(m.cpu_activity(sample,1422450,110))
+    def test_transfer_reuse_not_game_update(self):
+        lines=["AppID 1422450 Shader update changed : Running Update,",
+               "AppID 1422450 update started : download 0/356062816, store 0/0, reuse 0/1380855303",
+               "AppID 1422450 App update changed : Running Update,",
+               "AppID 1422450 update started : download 0/32951008, store 0/0, reuse 0/504059144"]
+        self.assertEqual(m.shader_transfer(lines,1422450)["reuse_percent"],80)
+    def test_history(self):
+        _,last=m.status_from_lines(choose(741,1,2)+done()+choose(255,3,4)+done()+choose(741,2,2))
+        self.assertEqual(last[1422450]["history"],{"jobs":3,"completed":2,"interrupted":0,"repeat_versions":1,"new_packages":1})
+    def test_count_rate_and_phase_reset(self):
+        lines=choose(741,1,2)+["[2026-12-24 20:59:03] Still replaying 1422450 (91%, 32978/57739).","[2026-12-24 20:59:13] Still replaying 1422450 (91%, 33620/58375)."]
+        self.assertEqual(m.status_from_lines(lines)[1][1422450]["rate"],64.2)
+        lines.append("Starting replay of FOZ databases for AppID 1422450")
+        self.assertIsNone(m.status_from_lines(lines)[1][1422450]["rate"])
+    def test_log_cache(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            p=pathlib.Path(root)/"log"
+            p.write_text("a")
+            calls=[]
+            def parse(lines):
+                calls.append(1)
+                return lines
+            for i in range(2):self.assertEqual(m.cached_log(p,None,1024,parse),["a"])
+            p.write_text("abc")
+            self.assertEqual(m.cached_log(p,None,1024,parse),["abc"])
+            self.assertEqual(len(calls),2)
 if __name__=="__main__": unittest.main()

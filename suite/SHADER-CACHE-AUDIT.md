@@ -24,3 +24,17 @@ Use this before proposing optimization:
 The audit has no live UI integration or automatic optimization. Future work
 should benchmark a safe cache-reuse improvement with unchanged driver/game
 versions and no active compile before exposing an opt-in control.
+
+## Live monitor (Orbit)
+
+The Downloads view and preview now sample the bounded Steam log and current
+compiler processes while visible. It distinguishes cache packages, repeated
+known manifests, interrupted jobs, and replay phases; displays the age of the
+last Steam progress report; and compares cumulative CPU ticks between samples.
+A possible stall is advisory, never an instruction to kill the compiler. CPU
+sampling is unavailable across worker turnover, first sample, or a long gap.
+The latest planned shader transfer's reused/downloaded bytes are separate from
+game updates and are not proof of driver cache hits or actual download totals.
+Low free disk space is also advisory. History is bounded to recent logs, so
+older or ambiguous jobs may be unknown. No automatic cache deletion, compiler
+replacement, manifest spoofing or process restart is performed.
