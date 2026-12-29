@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const VERSION=8, ROOT="[data-aurora-true-orbit]", SLOT=".ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]";
+const VERSION=9, ROOT="[data-aurora-true-orbit]", SLOT=".ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot]";
 window.__auroraHomeCenter?.destroy?.();
 const style=document.createElement("style");
 style.id="aurora-home-center-style";
@@ -80,11 +80,26 @@ style.textContent=`
 #aurora-home-center .statusline,#aurora-home-center .help{font-size:11px;font-weight:650;color:#fff;}
 #aurora-home-center button[data-selected],#aurora-home-center button:focus-visible{background:linear-gradient(145deg,#ffd4ef,#d5b6ff);color:#261334;text-shadow:none;border-color:#fff;}
 #aurora-home-center button[data-selected] strong,#aurora-home-center button:focus-visible strong{color:#261334;}
+/* Staggered motion when opening the center or changing views. */
+#aurora-home-center .center[data-view-enter] > .center-header,
+#aurora-home-center .center[data-view-enter] > .note,
+#aurora-home-center .center[data-view-enter] > .statusline,
+#aurora-home-center .center[data-view-enter] > .help{animation:aurora-bubble-arrive 420ms cubic-bezier(.18,.8,.2,1) both}
+#aurora-home-center .center[data-view-enter] > .metrics .metric,
+#aurora-home-center .center[data-view-enter] > .modules .module,
+#aurora-home-center .center[data-view-enter] > .actions button,
+#aurora-home-center .center[data-view-enter] > .settings > *{animation:aurora-bubble-arrive 460ms cubic-bezier(.18,.8,.2,1) both;animation-delay:calc(var(--bubble-index,0) * 45ms)}
+@keyframes aurora-bubble-arrive{from{opacity:0;transform:translate3d(0,12px,0) scale(.90)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+#aurora-home-center .metric{background:radial-gradient(circle at 30% 14%,#fff6,transparent 47%),var(--center-glass);box-shadow:0 9px 24px #170a2c50,inset 0 1px 2px #fff8,inset 0 -3px 10px #c5afff25}
+#aurora-home-center button[data-selected],#aurora-home-center button:focus-visible{box-shadow:0 0 0 2px #ffe6fa8c,0 0 22px #e68add88,inset 0 1px #fff9;transition:background 160ms ease,box-shadow 160ms ease,transform 160ms ease}
+#aurora-home-center button:active{transform:scale(.96)}
+#aurora-home-center[data-motion-off] .center[data-view-enter] *,#aurora-home-center[data-motion-off] button,#aurora-home-center[data-motion-off] .center{animation:none!important;transition:none!important}
 @media(max-height:500px){#aurora-home-center .center{padding:8px;gap:4px;}#aurora-home-center .center h2{font-size:17px;}#aurora-home-center .metric{padding:4px 6px;}}
-@media(prefers-reduced-motion:reduce){.BasicUI [data-aurora-true-orbit]:not([data-aurora-center-expanded]) .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit][data-aurora-center-expanded] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit] .E6FHi-jyiIw-,.BasicUI [data-aurora-true-orbit] .vBiGF8lDUsk-{transition:none!important;}#aurora-home-center .center,#aurora-home-center.closing .center{animation:none!important;}#aurora-home-center button{transition:none;}}
+@media(prefers-reduced-motion:reduce){#aurora-home-center .center[data-view-enter] *,#aurora-home-center button:active{animation:none!important;transition:none!important;transform:none!important;}.BasicUI [data-aurora-true-orbit]:not([data-aurora-center-expanded]) .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit][data-aurora-center-expanded] .ReactVirtualized__Grid__innerScrollContainer > [data-aurora-slot],.BasicUI [data-aurora-true-orbit] .E6FHi-jyiIw-,.BasicUI [data-aurora-true-orbit] .vBiGF8lDUsk-{transition:none!important;}#aurora-home-center .center,#aurora-home-center.closing .center{animation:none!important;}#aurora-home-center button{transition:none;}}
 
 `;
 document.head.append(style);
+let lastViewKey="";
 let root=null,overlay=null,hint=null,expanded=false,view="overview",selected=0,metrics=null,lastTransition=0,disposed=false,observer=null,frame=0,refreshRequested=false,previousFocus=null,sleeping=false,closing=false,closeTimer=0,handoffTimer=0;
 const motion=()=>!sleeping&&prefs.motion!=="Off"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease="cubic-bezier(.18,.8,.2,1)";
@@ -199,7 +214,7 @@ function ring(){
 
 function render(){
  if(!expanded||!overlay)return;
- const center=overlay.querySelector(".center");center.replaceChildren();navRows=[];
+ const center=overlay.querySelector(".center");const viewKey=view+"/"+(detail||"");const animate=motion()&&viewKey!==lastViewKey;lastViewKey=viewKey;center.removeAttribute("data-view-enter");center.replaceChildren();navRows=[];
  const header=el("div","center-header");header.append(el("h2","",detail||"Aurora"),el("div","subtitle",detail?"Settings":view==="overview"?"Control Center":"Modules"));center.append(header);
  function button(parent,label,fn,cls=""){const b=el("button",cls,label);b.type="button";b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",e=>{e.stopPropagation();selected=flatButtons().indexOf(b);fn();});parent.append(b);return b;}
  if(view==="overview"){
@@ -251,12 +266,13 @@ center.append(group);
  else if(view==="modules"){navRows.push([button(actions,"Overview",back),button(actions,"Back to games",close)]);}
  else navRows.push([button(actions,"Modules",()=>{view="modules";selected=0;render()}),button(actions,refreshRequested?"Checking…":"Check status",requestRefresh),button(actions,"Back to games",close)]);
  center.append(actions);if(view==="overview")center.append(el("div","statusline",health));center.append(el("div","help",detail?"D-pad Adjust · A Change · B Back":view==="modules"?"D-pad Select · A Open · B Back":"↑ Games · ← → Select · A Confirm"));applyPrefs();selection();
+ if(animate){for(const group of center.querySelectorAll(".metrics,.modules,.actions,.settings"))for(const [i,item] of [...group.children].entries())item.style.setProperty("--bubble-index",i);center.setAttribute("data-view-enter","");}
 }
 function paintMetrics(){if(!overlay)return;for(const field of overlay.querySelectorAll("[data-metric]")){const k=field.dataset.metric,v=metrics?.[k];field.textContent=v==null?"—":v+field.dataset.unit;field.classList.toggle("warn",v!=null&&((k==="battery_percent"&&v<=parseInt(prefs.battery))||(k.endsWith("_temp")&&v>=parseInt(prefs.heat))));}}
 function open(){
  if(sleeping||!visibleRoot()||expanded||closing)return false;
  previousFocus=root.querySelector(".ReactVirtualized__Grid__innerScrollContainer .gpfocus")||root.querySelector(".ReactVirtualized__Grid__innerScrollContainer [data-aurora-slot] ._8yMpZzQWXLQ-");
- expanded=true;lastTransition=Date.now();view="overview";detail=null;selected=0;refreshRequested=false;
+ expanded=true;lastViewKey="";lastTransition=Date.now();view="overview";detail=null;selected=0;refreshRequested=false;
  overlay=el("section");overlay.id="aurora-home-center";overlay.setAttribute("aria-label","Aurora Control Center");overlay.append(el("div","center"));root.append(overlay);if(!ring()){expanded=false;overlay.remove();overlay=null;return false;}root.getBoundingClientRect();root.setAttribute("data-aurora-center-expanded","");render();requestRefresh();return true;
 }
 function finishClose(){
