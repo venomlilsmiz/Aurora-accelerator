@@ -210,3 +210,7 @@ background and symbol, same native focus, zero rounded-pixel position drift
 after return, no scroll jump, and live sensor status recovered. Actual
 perceived smoothness and physical controller interaction still require
 the user's confirmation.
+
+## Control Center bubble polish (development branch)
+
+The home overlay now gives its metric, module and action bubbles a brief staggered entrance when it opens or changes views. Focus has a clearer rose glow, and the metric bubbles have stronger light and contrast over game artwork. This is a one-shot animation; routine sensor refreshes do not restart it. The existing Animation Off preference and system reduced-motion setting suppress the new motion. Frontend and local bridge both use version 9. Live controller and 720p checks are still required before the next packaged preview.
